@@ -35,9 +35,19 @@
             <h2 class="text-lg font-semibold text-slate-100">Обзор системы</h2>
 
         <!-- Форма глобальной Машины Времени -->
-        <form id="global-filters" class="flex items-center space-x-3" x-data="{ isLive: true, anchorTime: '2026-11-26T19:46' }">
+        <form id="global-filters" class="flex items-center space-x-3"
+              x-data="{
+                isLive: true,
+                anchorTime: ''
+              }"
+              x-init="
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                const localISOTime = (new Date(now - offset)).toISOString().slice(0, 16);
+                anchorTime = localISOTime;"
+        >
 
-            <!-- Переключатель периодов (Ширина окна) -->
+            <!-- Переключатель периодов -->
             <div class="bg-[#0f172a] rounded-lg p-0.5 flex border border-slate-700 select-none">
                 <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
                     <input type="radio" name="global_period" value="1h" class="hidden" onchange="htmx.trigger('body', 'globalFilterChanged')">1 час
@@ -52,25 +62,28 @@
 
             <!-- Интерактивный Якорь времени -->
             <div class="flex items-center bg-[#0f172a] border border-slate-700 rounded-lg px-2 py-1 space-x-2">
-                <!-- Кнопка фиксации Live-режима (Переключатель Сейчас / Архив) -->
+                <!-- Переключатель Live / Архив -->
                 <button type="button"
-                        @click="isLive = !isLive; if(isLive) { htmx.trigger('body', 'globalFilterChanged') }"
+                        @click="
+                        isLive = !isLive;
+                        $dispatch('time-changed');
+                        "
                         :class="isLive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20'"
                         class="px-2 py-0.5 text-[10px] font-bold uppercase rounded border transition">
                     <span x-text="isLive ? 'Live' : 'Архив'"></span>
                 </button>
 
-                <!-- Поле ввода даты И времени. Блокируется, если включен режим Live (Текущее время) -->
+                <!-- Поле ввода даты И времени -->
+                <!-- Если включен Live, обнуляем :name атрибут у инпута!
+                     Из-за этого HTMX просто НЕ ВКЛЮЧИТ это поле в сетевой запрос, и на бэкенд прилетит чистый None. -->
                 <input type="datetime-local"
-                       name="global_anchor"
-                       x-model="anchorTime"
+                       :name="isLive ? '' : 'global_anchor'"
                        :disabled="isLive"
-                       :class="isLive ? 'opacity-40 cursor-not-allowed' : 'opacity-100 focus:border-sky-500'"
+                       x-model="anchorTime"
+                       :class="isLive ? 'opacity-30 cursor-not-allowed' : 'opacity-100 focus:border-sky-500'"
                        class="bg-transparent text-xs font-medium text-slate-300 focus:outline-none border-none p-0"
-                       onchange="htmx.trigger('body', 'globalFilterChanged')">
-
-                <!-- Скрытое поле, передающее флаг режима в API -->
-                <input type="hidden" name="global_is_live" :value="isLive ? '1' : '0'">
+                       @time-changed.window="htmx.trigger('body', 'globalFilterChanged')"
+                       @change="htmx.trigger('body', 'globalFilterChanged')">
             </div>
         </form>
 

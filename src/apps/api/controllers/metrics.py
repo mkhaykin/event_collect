@@ -14,7 +14,7 @@ class MetricsApiController(Controller):
     async def get_availability_data(
         self,
         global_period: Literal["1h", "1d", "1w", "1m"] = "1h",
-        global_date: str = "",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
     ) -> BackendAvailabilityResponse:
         """Возвращает сырой JSON-срез состояния пула устройств."""
         return BackendAvailabilityResponse(
