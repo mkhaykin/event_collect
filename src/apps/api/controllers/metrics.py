@@ -1,9 +1,20 @@
 # src/apps/api/controllers/metrics.py
+import random
+from datetime import datetime
 from typing import Literal
 
-from litestar import Controller, get
+from litestar import Controller, Request, get
+from pydantic import ValidationError
 
 from libs.models.availability import BackendAvailabilityResponse
+from libs.models.collection_summary import BackendCollectionSummaryResponse
+from libs.models.device_table import BackendDeviceTableResponse, DeviceItem
+from libs.models.events_categories import (
+    BackendEventsCategoriesResponse,
+    EventsCategoriesItem,
+)
+from libs.models.recent_events import BackendRecentEventsResponse, EventItem
+from libs.models.response_quality import BackendResponseQualityResponse
 
 
 class MetricsApiController(Controller):
@@ -16,8 +27,172 @@ class MetricsApiController(Controller):
         global_period: Literal["1h", "1d", "1w", "1m"] = "1h",
         global_date: str | None = None,  # noqa: ARG002
     ) -> BackendAvailabilityResponse:
-        """Возвращает сырой JSON-срез состояния пула устройств."""
+        """Возвращает срез состояния пула устройств."""
         return BackendAvailabilityResponse(
             online_count=622 if global_period == "1h" else 700,
             offline_count=22,
+        )
+
+    @get("/response_quality")
+    async def get_response_quality_data(
+        self,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendResponseQualityResponse:
+        """Возвращает срез качества ответов устройств."""
+        return BackendResponseQualityResponse(
+            avg_ping_ms=random.randint(3, 60),  # noqa: S311
+            drop_pct=8,
+        )
+
+    @get("/collection_summary")
+    async def get_collection_summary_data(
+        self,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendCollectionSummaryResponse:
+        """Возвращает срез качества ответов устройств."""
+        return BackendCollectionSummaryResponse(
+            total_bytes=random.randint(5 * 1024 * 1024, 60 * 1024 * 1024),  # noqa: S311
+            speed_pct=12,
+        )
+
+    @get("/device_table")
+    async def get_device_table_data(
+        self,
+        request: Request,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendDeviceTableResponse:
+        """Возвращает срез качества ответов устройств."""
+        _logger = request.logger
+        mock_devices = [
+            {
+                "uid": "PC-201",
+                "ip": "192.168.1.50",
+                "last_ping_ms": 4,
+                "uptime_sec": 1227600,
+                "last_check": "10:28:15",
+            },
+            {
+                "uid": "SRV-DB-01",
+                "ip": "10.0.4.12",
+                "last_ping_ms": 1,
+                "uptime_sec": 11066400 + 56,
+                "last_check": "10:29:01",
+            },
+            {
+                "uid": "PC-205",
+                "ip": "192.168.1.55",
+                "last_ping_ms": None,
+                "uptime_sec": None,
+                "last_check": "09:15:32",
+            },
+            {
+                "uid": "ROUTER-GW",
+                "ip": "192.168.1.1",
+                "last_ping_ms": 2,
+                "uptime_sec": 29588400 + 78,
+                "last_check": "10:28:59",
+            },
+        ]
+        devices = []
+        for mock_device in mock_devices:
+            try:
+                device = DeviceItem.model_validate(mock_device)
+            except ValidationError:
+                _logger.exception("Ошибка валидации элемента %s", mock_device)
+            else:
+                devices.append(device)
+
+        return BackendDeviceTableResponse(
+            devices=devices,
+        )
+
+    @get("/recent_events")
+    async def get_recent_events_data(
+        self,
+        request: Request,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendRecentEventsResponse:
+        """Возвращает срез качества ответов устройств."""
+        _logger = request.logger
+        mock_events = [
+            {
+                "timestamp": int(datetime.strptime("2026-11-30 10:28", "%Y-%m-%d %H:%M").timestamp()),
+                "level": 1,  # "Критично",
+                "host": "some_host",
+                "ip": "127.0.0.1",
+                "msg": "Устройство PC-205 перешло в статус OFFLINE",
+            },
+            {
+                "timestamp": int(datetime.strptime("2026-11-30 10:15", "%Y-%m-%d %H:%M").timestamp()),
+                "level": 2,  # "Ошибка",
+                "host": "some_host",
+                "ip": "127.0.0.1",
+                "msg": "SRV-DB-01: Обнаружен брутфорс! 5000 отказов входа (ID 4625)",
+            },
+            {
+                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
+                "level": 3,  # "Предупреждение",
+                "host": "some_host",
+                "ip": "127.0.0.1",
+                "msg": "some warning",
+            },
+            {
+                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
+                "level": 4,  # "Информация",
+                "host": "some_host",
+                "ip": "127.0.0.1",
+                "msg": "info ...",
+            },
+            {
+                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
+                "level": 5,  # "?Отладка",
+                "host": "some_host",
+                "ip": "127.0.0.1",
+                "msg": "what???",
+            },
+        ]
+        events = []
+        for mock_event in mock_events:
+            try:
+                device = EventItem.model_validate(mock_event)
+            except ValidationError:
+                _logger.exception("Ошибка валидации элемента %s", mock_event)
+            else:
+                events.append(device)
+
+        return BackendRecentEventsResponse(
+            events=events,
+        )
+
+    @get("/events_categories")
+    async def get_events_categories_data(
+        self,
+        request: Request,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendEventsCategoriesResponse:
+        """Возвращает срез качества ответов устройств."""
+        _logger = request.logger
+        mock_categories = [
+            {"level": 1, "count": 218, "pct": 17.5, "color": "#ef4444"},  # Красный (rose-500)
+            {"level": 2, "count": 386, "pct": 30.9, "color": "#f97316"},  # Оранжевый (orange-500)
+            {"level": 3, "count": 312, "pct": 25.0, "color": "#eab308"},  # Желтый (amber-500)
+            {"level": 4, "count": 332, "pct": 26.6, "color": "#3b82f6"},  # Синий (blue-500)
+        ]
+
+        categories = []
+        for mock_category in mock_categories:
+            try:
+                category = EventsCategoriesItem.model_validate(mock_category)
+            except ValidationError:
+                _logger.exception("Ошибка валидации элемента %s", mock_category)
+            else:
+                categories.append(category)
+
+        return BackendEventsCategoriesResponse(
+            categories=categories,
         )

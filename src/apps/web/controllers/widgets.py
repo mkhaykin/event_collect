@@ -1,50 +1,53 @@
-# src/apps/web_ui/widgets.py
-import httpx
+# src/apps/web/widgets.py
 from litestar import Controller, get
 from litestar.di import Provide
-from litestar.exceptions import ServiceUnavailableException
 from litestar.response import Template
 
+from apps.web.controllers.backend_client import BackendMetricsClient
 from libs.models.availability import (
     AvailabilityWidgetContext,
     BackendAvailabilityResponse,
 )
-
-
-class BackendMetricsClient:
-    def __init__(self, base_url: str = "http://api:8000/api/v1/metrics") -> None:
-        self._base_url = base_url
-
-    async def get_availability(self, period: str, date: str) -> BackendAvailabilityResponse:
-        async with httpx.AsyncClient(base_url=self._base_url, timeout=3.0) as client:
-            try:
-                response = await client.get(
-                    "/availability",
-                    params={"global_period": period, "global_date": date},
-                )
-                response.raise_for_status()
-
-                return BackendAvailabilityResponse.model_validate(response.json())
-
-            except (httpx.HTTPError, httpx.TimeoutException) as e:
-                raise ServiceUnavailableException(
-                    detail="Внутренний сервис метрик временно недоступен.",
-                ) from e
+from libs.models.collection_summary import (
+    BackendCollectionSummaryResponse,
+    CollectionSummaryWidgetContext,
+)
+from libs.models.device_table import (
+    BackendDeviceTableResponse,
+    DeviceItemContext,
+    DeviceTableContext,
+)
+from libs.models.event_level import EventLevel
+from libs.models.events_categories import (
+    BackendEventsCategoriesResponse,
+    EventsCategoriesContext,
+    EventsCategoriesItemContext,
+)
+from libs.models.recent_events import (
+    BackendRecentEventsResponse,
+    EventItemContext,
+    RecentEventsContext,
+)
+from libs.models.response_quality import (
+    BackendResponseQualityResponse,
+    ResponseQualityWidgetContext,
+)
 
 
 class WebUiWidgetsController(Controller):
     path = "/components"
     tags = ["Web UI HTMX Components"]
 
-    dependencies = {"metrics_client": Provide(BackendMetricsClient)}
+    dependencies = {"metrics_client": Provide(BackendMetricsClient, sync_to_thread=False)}
 
     @get("/availability")
     async def get_availability_widget(
         self,
         metrics_client: BackendMetricsClient,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        global_period: str = "1d",
+        global_date: str | None = None,
     ) -> Template:
+        """СТРОКА 1: Рендерит доступность устройств."""
         dto: BackendAvailabilityResponse = await metrics_client.get_availability(
             period=global_period,
             date=global_date,
@@ -57,75 +60,66 @@ class WebUiWidgetsController(Controller):
         return Template(template_name="widgets/device_availability.html", context=view_context.model_dump())
 
     @get("/response-quality")
-    async def get_response_quality_widget(
+    async def get_response_quality_widget(  # TODO переименовать в компоненты
         self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str | None = None,
     ) -> Template:
-        mock_context = {
-            "avg_ping_ms": 12,
-            "drop_pct": 8,
-        }
-        return Template(template_name="widgets/response_quality.html", context=mock_context)
+        """СТРОКА 1: Рендерит качество отклика."""
+        dto: BackendResponseQualityResponse = await metrics_client.get_response_quality(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = ResponseQualityWidgetContext(
+            avg_ping_ms=dto.avg_ping_ms,
+            drop_pct=dto.drop_pct,
+        )
+        return Template(template_name="widgets/response_quality.html", context=view_context.model_dump())
 
     @get("/collection-summary")
     async def get_collection_summary_widget(
         self,
+        metrics_client: BackendMetricsClient,
         global_period: str = "1d",  # noqa: ARG002
         global_date: str = "",  # noqa: ARG002
     ) -> Template:
-        mock_context = {
-            "total_gb": 48.7,
-            "speed_pct": 12,
-        }
-        return Template(template_name="widgets/data_collection.html", context=mock_context)
+        """СТРОКА 1: Рендерит информацию по сбору данных."""
+        dto: BackendCollectionSummaryResponse = await metrics_client.get_collection_summary(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = CollectionSummaryWidgetContext(
+            total_bytes=dto.total_bytes,
+            speed_pct=dto.speed_pct,
+        )
+        return Template(template_name="widgets/data_collection.html", context=view_context.model_dump())
 
     @get("/device-table")
-    async def get_device_table_component(
+    async def get_device_table_widget(
         self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str = "",
     ) -> Template:
         """СТРОКА 2: Рендерит расширенную таблицу хостов."""
-        mock_devices = [
-            {
-                "uid": "PC-201",
-                "ip": "192.168.1.50",
-                "ping": "4 мс",
-                "uptime": "14д 5ч",
-                "last_check": "10:28:15",
-                "status": "ONLINE",
-                "status_color": "emerald",
-            },
-            {
-                "uid": "SRV-DB-01",
-                "ip": "10.0.4.12",
-                "ping": "1 мс",
-                "uptime": "128д 2ч",
-                "last_check": "10:29:01",
-                "status": "ONLINE",
-                "status_color": "emerald",
-            },
-            {
-                "uid": "PC-205",
-                "ip": "192.168.1.55",
-                "ping": "—",
-                "uptime": "—",
-                "last_check": "09:15:32",
-                "status": "OFFLINE",
-                "status_color": "rose",
-            },
-            {
-                "uid": "ROUTER-GW",
-                "ip": "192.168.1.1",
-                "ping": "2 мс",
-                "uptime": "342д 11ч",
-                "last_check": "10:28:59",
-                "status": "ONLINE",
-                "status_color": "emerald",
-            },
-        ]
-        return Template(template_name="widgets/device_table.html", context={"devices": mock_devices})
+        dto: BackendDeviceTableResponse = await metrics_client.get_device_table(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = DeviceTableContext(
+            devices=[
+                DeviceItemContext(
+                    uid=device.uid,
+                    ip=device.ip,
+                    uptime_sec=device.uptime_sec,
+                    last_ping_ms=device.last_ping_ms,
+                    last_check=device.last_check,
+                )
+                for device in dto.devices
+            ],
+        )
+        return Template(template_name="widgets/device_table.html", context=view_context.model_dump())
 
     @get("/collection-details")
     async def get_collection_details_component(
@@ -135,6 +129,7 @@ class WebUiWidgetsController(Controller):
         tab: str = "periods",  # Варианты: periods, sources, types
     ) -> Template:
         """СТРОКА 2: Детализация объема сбора логов с динамическими табами."""
+        # TODO подумать и переделать ...
         if tab == "sources":
             # Вариант Б: По источникам (Круговая диаграмма)
             mock_data = [45.2, 30.1, 15.4, 9.3]  # % распределения по серверам
@@ -161,52 +156,53 @@ class WebUiWidgetsController(Controller):
     @get("/events-categories")
     async def get_events_categories_component(
         self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str | None = None,
     ) -> Template:
         """СТРОКА 3: Детальное соотношение логов Windows по категориям."""
-
-        # Данные строго по твоему макету
-        mock_categories = [
-            {"label": "Критичные", "count": 218, "pct": 17.5, "color": "#ef4444"},  # Красный (rose-500)
-            {"label": "Ошибки", "count": 386, "pct": 30.9, "color": "#f97316"},  # Оранжевый (orange-500)
-            {"label": "Предупреждения", "count": 312, "pct": 25.0, "color": "#eab308"},  # Желтый (amber-500)
-            {"label": "Информация", "count": 332, "pct": 26.6, "color": "#3b82f6"},  # Синий (blue-500)
-        ]
-
-        return Template(
-            template_name="widgets/events_categories.html",
-            context={
-                "total_count": "1 248",
-                "categories": mock_categories,
-            },
+        dto: BackendEventsCategoriesResponse = await metrics_client.get_events_categories(
+            period=global_period,
+            date=global_date,
         )
+
+        count = sum(item.count for item in dto.categories)
+        view_context = EventsCategoriesContext(
+            total_count=count,
+            categories=[
+                EventsCategoriesItemContext(
+                    level=EventLevel(category.level),
+                    count=category.count,
+                    pct=str(round(100 * category.count / count, 2)) if category.count else "-",
+                )
+                for category in dto.categories
+            ],
+        )
+        return Template(template_name="widgets/events_categories.html", context=view_context.model_dump())
 
     @get("/recent-events")
     async def get_recent_events_component(
         self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str | None = None,
     ) -> Template:
         """СТРОКА 3: Рендерит ленту последних системных алертов."""
-        mock_events = [
-            {
-                "time": "10:28",
-                "level": "Критично",
-                "badge_color": "rose",
-                "msg": "Устройство PC-205 перешло в статус OFFLINE",
-            },
-            {
-                "time": "10:15",
-                "level": "Ошибка",
-                "badge_color": "amber",
-                "msg": "SRV-DB-01: Обнаружен брутфорс! 5000 отказов входа (ID 4625)",
-            },
-            {
-                "time": "09:42",
-                "level": "Предупреждение",
-                "badge_color": "sky",
-                "msg": "PC-201: Обогащение чекпоинта восстановлено из ClickHouse",
-            },
-        ]
-        return Template(template_name="widgets/recent_events.html", context={"events": mock_events})
+        dto: BackendRecentEventsResponse = await metrics_client.get_recent_events(
+            period=global_period,
+            date=global_date,
+        )
+
+        view_context = RecentEventsContext(
+            events=[
+                EventItemContext(
+                    timestamp=event.timestamp,
+                    level=EventLevel(event.level),
+                    host=event.host,
+                    ip=event.ip,
+                    msg=event.msg,
+                )
+                for event in dto.events
+            ],
+        )
+        return Template(template_name="widgets/recent_events.html", context=view_context.model_dump())

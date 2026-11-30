@@ -12,10 +12,14 @@
 <body class="bg-[#0f172a] text-slate-200 min-h-screen flex">
 
     <!-- Боковое навигационное меню -->
-    <aside class="w-64 bg-[#1e293b] border-r border-slate-700 flex flex-col p-4">
+    <aside class="w-64 bg-[#1e293b] border-r border-slate-700 flex flex-col p-4"
+           hx-boost="true"
+           hx-target="#page-content"
+           hx-select="#page-content"
+           hx-swap="innerHTML">
         <div class="mb-8 px-2">
-            <h1 class="text-xl font-bold text-sky-400">EventMonitor</h1>
-            <p class="text-xs text-slate-400">Мониторинг и сбор событий</p>
+            <h1 class="text-xl font-bold text-sky-400">SysMonitor</h1>
+            <p class="text-xs text-slate-400">Локальный мониторинг</p>
         </div>
         <nav class="flex-1 space-y-1">
             <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</a>
@@ -91,7 +95,9 @@
 
         <!-- Рабочая зона страницы -->
         <div class="p-6 overflow-y-auto flex-1">
-            {% block content %}{% endblock %}
+            <div id="page-content" class="h-full">
+                {% block content %}{% endblock %}
+            </div>
         </div>
     </main>
 

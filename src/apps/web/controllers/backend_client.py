@@ -1,0 +1,168 @@
+# src/apps/web/backend_client.py
+import logging
+
+import httpx
+from litestar.exceptions import ServiceUnavailableException
+from pydantic import BaseModel, ValidationError
+
+from libs.models.availability import BackendAvailabilityResponse
+from libs.models.collection_summary import BackendCollectionSummaryResponse
+from libs.models.device_table import BackendDeviceTableResponse
+from libs.models.events_categories import BackendEventsCategoriesResponse
+from libs.models.recent_events import BackendRecentEventsResponse
+from libs.models.response_quality import BackendResponseQualityResponse
+from libs.null_logger import NullLogger
+
+
+class BackendMetricsClient:
+    def __init__(
+        self,
+        base_url: str = "http://api:8000/api/v1/metrics",
+        *,
+        timeout: int = 3,
+        logger: logging.Logger | None = None,
+    ) -> None:
+        self._base_url = base_url
+        self._timeout = timeout
+        self._logger = logger or NullLogger(__name__)
+
+    async def _get[T: BaseModel](
+        self,
+        url: str,
+        params: dict,
+        model: type[T],
+    ) -> T:
+        async with httpx.AsyncClient(
+            base_url=self._base_url,
+            timeout=self._timeout,
+        ) as client:
+            try:
+                response = await client.get(
+                    url,
+                    params=params,
+                )
+                json_response = response.json()
+                response.raise_for_status()
+
+            except (httpx.HTTPError, httpx.TimeoutException):
+                self._logger.exception(
+                    "Ошибка запроса к бэку %s, params %s",
+                    url,
+                    str(params),
+                )
+
+                raise ServiceUnavailableException(
+                    detail="Внутренний сервис метрик временно недоступен.",
+                ) from None
+
+        try:
+            return model.model_validate(json_response)
+        except ValidationError:
+            self._logger.exception(
+                "Ошибка сборки модели %s из %s",
+                model.__class__.__name__,
+                json_response,
+            )
+            raise
+
+    async def get_availability(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendAvailabilityResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/availability",
+            params=params,
+            model=BackendAvailabilityResponse,
+        )
+
+    async def get_response_quality(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendResponseQualityResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/response_quality",
+            params=params,
+            model=BackendResponseQualityResponse,
+        )
+
+    async def get_collection_summary(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendCollectionSummaryResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/collection_summary",
+            params=params,
+            model=BackendCollectionSummaryResponse,
+        )
+
+    async def get_device_table(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendDeviceTableResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/device_table",
+            params=params,
+            model=BackendDeviceTableResponse,
+        )
+
+    async def get_recent_events(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendRecentEventsResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/recent_events",
+            params=params,
+            model=BackendRecentEventsResponse,
+        )
+
+    async def get_events_categories(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendEventsCategoriesResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/events_categories",
+            params=params,
+            model=BackendEventsCategoriesResponse,
+        )
