@@ -22,12 +22,18 @@
             <p class="text-xs text-slate-400">Локальный мониторинг</p>
         </div>
         <nav class="flex-1 space-y-1">
-            <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</a>
-            <a href="/availability" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Доступность устройств</a>
-            <a href="/collection" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Сбор данных</a>
-            <a href="/events" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">События</a>
-            <a href="/reports" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Отчеты</a>
-            <a href="/notifications" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Уведомления</a>
+            <button hx-get="/pages/overview" hx-target="#page-content" hx-push-url="/" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</button>
+            <button hx-get="/pages/availability" hx-target="#page-content" hx-push-url="/availability" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Доступность устройств</button>
+            <button hx-get="/pages/collection" hx-target="#page-content" hx-push-url="/collection" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Сбор данных</button>
+            <button hx-get="/pages/events" hx-target="#page-content" hx-push-url="/events" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">События</button>
+            <button hx-get="/pages/reports" hx-target="#page-content" hx-push-url="/reports" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Отчеты</button>
+            <button hx-get="/pages/notifications" hx-target="#page-content" hx-push-url="/notifications" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Уведомления</button>
+<!--            <a href="/" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</a>-->
+<!--            <a href="/availability" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Доступность устройств</a>-->
+<!--            <a href="/collection" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Сбор данных</a>-->
+<!--            <a href="/events" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">События</a>-->
+<!--            <a href="/reports" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Отчеты</a>-->
+<!--            <a href="/notifications" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Уведомления</a>-->
             <a href="/settings" class="block px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Настройки</a>
         </nav>
     </aside>
@@ -36,7 +42,7 @@
     <main class="flex-1 flex flex-col min-w-0">
         <!-- Верхняя панель управления с Глобальными Параметрами -->
         <header class="h-16 bg-[#1e293b] border-b border-slate-700 flex items-center justify-between px-6">
-            <h2 class="text-lg font-semibold text-slate-100">Обзор системы</h2>
+            <h2 id="main-page-title" class="text-lg font-semibold text-slate-100">{{ title or "Обзор системы" }}</h2>
 
         <!-- Форма глобальной Машины Времени -->
         <form id="global-filters" class="flex items-center space-x-3"
@@ -96,10 +102,17 @@
         <!-- Рабочая зона страницы -->
         <div class="p-6 overflow-y-auto flex-1">
             <div id="page-content" class="h-full">
-                {% block content %}{% endblock %}
+                <div class="text-slate-400 text-sm animate-pulse">Загрузка интерфейса...</div>
             </div>
         </div>
     </main>
+
+    <div hx-get="/pages/{{ initial_page or 'overview' }}"
+         hx-trigger="load"
+         hx-target="#page-content"
+         hx-swap="innerHTML"
+         class="hidden">
+    </div>
 
 </body>
 </html>
