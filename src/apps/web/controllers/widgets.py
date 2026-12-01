@@ -1,4 +1,6 @@
 # src/apps/web/widgets.py
+from typing import Literal
+
 from litestar import Controller, get
 from litestar.di import Provide
 from litestar.response import Template
@@ -7,6 +9,14 @@ from apps.web.controllers.backend_client import BackendMetricsClient
 from libs.models.availability import (
     AvailabilityWidgetContext,
     BackendAvailabilityResponse,
+)
+from libs.models.collection_details import (
+    BackendCollectionDetailsPeriodsResponse,
+    BackendCollectionDetailsSourcesResponse,
+    BackendCollectionDetailsTypesResponse,
+    CollectionDetailsPeriodsContext,
+    CollectionDetailsSourcesContext,
+    CollectionDetailsTypesContext,
 )
 from libs.models.collection_summary import (
     BackendCollectionSummaryResponse,
@@ -124,33 +134,78 @@ class WebUiWidgetsController(Controller):
     @get("/collection-details")
     async def get_collection_details_component(
         self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
-        tab: str = "periods",  # Варианты: periods, sources, types
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str = "",
+        tab: Literal["periods", "sources", "types"] = "periods",
     ) -> Template:
         """СТРОКА 2: Детализация объема сбора логов с динамическими табами."""
-        # TODO подумать и переделать ...
         if tab == "sources":
-            # Вариант Б: По источникам (Круговая диаграмма)
-            mock_data = [45.2, 30.1, 15.4, 9.3]  # % распределения по серверам
-            return Template(
-                template_name="widgets/collection_details_sources.html",
-                context={"chart_data": mock_data, "active_tab": "sources"},
-            )
+            return await self._collection_details_sources(metrics_client, global_period, global_date)
 
         elif tab == "types":
-            # Вариант В: По типам (Столбчатая диаграмма)
-            mock_data = [120, 85, 45, 10]  # Количество тысяч событий
-            return Template(
-                template_name="widgets/collection_details_types.html",
-                context={"chart_data": mock_data, "active_tab": "types"},
-            )
+            return await self._collection_details_types(metrics_client, global_period, global_date)
 
+        return await self._collection_details_periods(metrics_client, global_period, global_date)
+
+    @staticmethod
+    async def _collection_details_periods(
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str = "",
+    ) -> Template:
         # Вариант А (Дефолт): По периодам (Линейный график)
-        mock_data = [12.4, 15.1, 11.2, 18.4, 22.1, 14.8, 19.3]
+        dto: BackendCollectionDetailsPeriodsResponse = await metrics_client.get_collection_details_periods(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = CollectionDetailsPeriodsContext(
+            chart_data=dto.values,
+            chart_labels=["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+        )
         return Template(
             template_name="widgets/collection_details_periods.html",
-            context={"chart_data": mock_data, "active_tab": "periods"},
+            context=view_context.model_dump(),
+        )
+
+    @staticmethod
+    async def _collection_details_sources(
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str = "",
+    ) -> Template:
+        # Вариант Б: По источникам (Круговая диаграмма)
+        dto: BackendCollectionDetailsSourcesResponse = await metrics_client.get_collection_details_sources(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = CollectionDetailsSourcesContext(
+            chart_data=dto.values,
+            chart_labels=["SRV-DB-01", "ROUTER-GW", "PC-201", "Другие"],
+        )
+        return Template(
+            template_name="widgets/collection_details_sources.html",
+            context=view_context.model_dump(),
+        )
+
+    @staticmethod
+    async def _collection_details_types(
+        metrics_client: BackendMetricsClient,
+        global_period: str = "1d",
+        global_date: str = "",
+    ) -> Template:
+        # Вариант В: По типам (Столбчатая диаграмма)
+        dto: BackendCollectionDetailsTypesResponse = await metrics_client.get_collection_details_types(
+            period=global_period,
+            date=global_date,
+        )
+        view_context = CollectionDetailsTypesContext(
+            chart_data=dto.values,
+            chart_labels=["Входы", "Ошибки ОС", "Трафик", "Аудит"],
+        )
+        return Template(
+            template_name="widgets/collection_details_types.html",
+            context=view_context.model_dump(),
         )
 
     @get("/events-categories")

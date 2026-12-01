@@ -15,4 +15,4 @@
     </div>
     <div class="relative w-full h-40 flex items-center justify-center"><canvas id="chartSources"></canvas></div>
 </div>
-<script>(function(){const ctx=document.getElementById('chartSources').getContext('2d');new Chart(ctx,{type:'pie',data:{labels:['SRV-DB-01','ROUTER-GW','PC-201','Другие'],datasets:[{data:{{chart_data|tojson|safe}},backgroundColor:['#38bdf8','#34d399','#fbbf24','#64748b'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:9}}}}}});})();</script>
+<script>(function(){const ctx=document.getElementById('chartSources').getContext('2d');new Chart(ctx,{type:'pie',data:{labels:{{chart_labels|tojson|safe}},datasets:[{data:{{chart_data|tojson|safe}},backgroundColor:['#38bdf8','#34d399','#fbbf24','#64748b'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:9}}}}}});})();</script>

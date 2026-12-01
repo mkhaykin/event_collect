@@ -7,6 +7,11 @@ from litestar import Controller, Request, get
 from pydantic import ValidationError
 
 from libs.models.availability import BackendAvailabilityResponse
+from libs.models.collection_details import (
+    BackendCollectionDetailsPeriodsResponse,
+    BackendCollectionDetailsSourcesResponse,
+    BackendCollectionDetailsTypesResponse,
+)
 from libs.models.collection_summary import BackendCollectionSummaryResponse
 from libs.models.device_table import BackendDeviceTableResponse, DeviceItem
 from libs.models.events_categories import (
@@ -195,4 +200,40 @@ class MetricsApiController(Controller):
 
         return BackendEventsCategoriesResponse(
             categories=categories,
+        )
+
+    @get("/collection_details_periods")
+    async def get_collection_details_periods_data(
+        self,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendCollectionDetailsPeriodsResponse:
+        mock_data = [12.4, 15.1, 11.2, 18.4, 22.1, 14.8, 19.3]
+
+        return BackendCollectionDetailsPeriodsResponse(
+            values=mock_data,
+        )
+
+    @get("/collection_details_sources")
+    async def get_collection_details_sources_data(
+        self,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendCollectionDetailsSourcesResponse:
+        mock_data = [45.2, 30.1, 15.4, 9.3]
+
+        return BackendCollectionDetailsSourcesResponse(
+            values=mock_data,
+        )
+
+    @get("/collection_details_types")
+    async def get_collection_details_types_data(
+        self,
+        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
+        global_date: str | None = None,  # noqa: ARG002
+    ) -> BackendCollectionDetailsTypesResponse:
+        mock_data = [120, 85, 45, 10]
+
+        return BackendCollectionDetailsTypesResponse(
+            values=mock_data,
         )

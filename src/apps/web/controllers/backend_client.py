@@ -6,6 +6,11 @@ from litestar.exceptions import ServiceUnavailableException
 from pydantic import BaseModel, ValidationError
 
 from libs.models.availability import BackendAvailabilityResponse
+from libs.models.collection_details import (
+    BackendCollectionDetailsPeriodsResponse,
+    BackendCollectionDetailsSourcesResponse,
+    BackendCollectionDetailsTypesResponse,
+)
 from libs.models.collection_summary import BackendCollectionSummaryResponse
 from libs.models.device_table import BackendDeviceTableResponse
 from libs.models.events_categories import BackendEventsCategoriesResponse
@@ -165,4 +170,55 @@ class BackendMetricsClient:
             "/events_categories",
             params=params,
             model=BackendEventsCategoriesResponse,
+        )
+
+    async def get_collection_details_periods(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendCollectionDetailsPeriodsResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/collection_details_periods",
+            params=params,
+            model=BackendCollectionDetailsPeriodsResponse,
+        )
+
+    async def get_collection_details_sources(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendCollectionDetailsSourcesResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/collection_details_sources",
+            params=params,
+            model=BackendCollectionDetailsSourcesResponse,
+        )
+
+    async def get_collection_details_types(
+        self,
+        period: str = "1d",
+        date: str | None = None,
+    ) -> BackendCollectionDetailsTypesResponse:
+        params = {
+            "global_period": period,
+        }
+        if date:
+            params.update({"global_date": date})
+
+        return await self._get(
+            "/collection_details_types",
+            params=params,
+            model=BackendCollectionDetailsTypesResponse,
         )
