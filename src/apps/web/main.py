@@ -1,6 +1,7 @@
 # apps/api/main.py
 from pathlib import Path
 
+import jinja2
 from litestar import Litestar, Response, get
 from litestar.plugins.jinja import JinjaTemplateEngine
 from litestar.static_files import StaticFilesConfig
@@ -25,6 +26,11 @@ async def disable_favicon() -> Response:
 
 
 def create_app() -> Litestar:
+    jinja_env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader(Path(__file__).parent / "templates"),
+        undefined=jinja2.DebugUndefined,
+        autoescape=True,
+    )
 
     return Litestar(
         route_handlers=[
@@ -34,7 +40,7 @@ def create_app() -> Litestar:
         ],
         template_config=TemplateConfig(
             directory=TEMPLATES_DIR,
-            engine=JinjaTemplateEngine,
+            engine=JinjaTemplateEngine.from_environment(jinja_env),
         ),
         static_files_config=[
             StaticFilesConfig(
@@ -43,4 +49,5 @@ def create_app() -> Litestar:
                 name="static",
             ),
         ],
+        debug=True,
     )
