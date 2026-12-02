@@ -9,7 +9,7 @@ class WebUiController(Controller):
     @get("/")
     async def home_page(self) -> Template:
         return Template(
-            template_name="base.html",
+            template_name="default.html",
             context={
                 "title": "Обзор",
                 "initial_page": "overview",
@@ -23,7 +23,7 @@ class WebUiController(Controller):
     @get("/availability")
     async def availability_page(self) -> Template:
         return Template(
-            template_name="base.html",
+            template_name="default.html",
             context={
                 "title": "Доступность устройств",
                 "initial_page": "availability",
@@ -33,7 +33,7 @@ class WebUiController(Controller):
     @get("/collection")
     async def collection_page(self) -> Template:
         return Template(
-            template_name="base.html",
+            template_name="default.html",
             context={
                 "title": "Сбор данных",
                 "initial_page": "collection",
@@ -43,46 +43,39 @@ class WebUiController(Controller):
     @get("/events")
     async def events_page(self) -> Template:
         return Template(
-            template_name="base.html",
+            template_name="default.html",
             context={
-                "title": "События",
+                "title": "Сбор данных",
                 "initial_page": "events",
             },
         )
 
     @get("/reports")
     async def reports_page(self) -> Template:
-        return Template(template_name="empty.html", context={"title": "Отчеты"})
+        return Template(
+            template_name="default.html",
+            context={
+                "title": "Отчеты",
+                "initial_page": "reports",
+            },
+        )
 
     @get("/notifications")
     async def notifications_page(self) -> Template:
-        return Template(template_name="empty.html", context={"title": "Уведомления"})
+        return Template(
+            template_name="default.html",
+            context={
+                "title": "Уведомления",
+                "initial_page": "notifications",
+            },
+        )
 
     @get("/settings")
     async def settings_page(self) -> Template:
-        return Template(template_name="empty.html", context={"title": "Настройки"})
-
-    # TODO вынести в отдельный Контроллер
-    @get("/pages/overview")
-    async def htmx_overview_content(self) -> Template:
-        return Template(template_name="pages/overview_content.html")
-
-    @get("/pages/availability")
-    async def htmx_availability_content(self) -> Template:
-        return Template(template_name="pages/empty_content.html", context={"title": "Доступность устройств"})
-
-    @get("/pages/collection")
-    async def htmx_collection_content(self) -> Template:
-        return Template(template_name="pages/empty_content.html", context={"title": "Сбор данных"})
-
-    @get("/pages/events")
-    async def htmx_events_content(self) -> Template:
-        return Template(template_name="pages/empty_content.html", context={"title": "События"})
-
-    @get("/pages/reports")
-    async def htmx_reports_content(self) -> Template:
-        return Template(template_name="pages/empty_content.html", context={"title": "Отчеты"})
-
-    @get("/pages/notifications")
-    async def htmx_notifications_content(self) -> Template:
-        return Template(template_name="pages/empty_content.html", context={"title": "Уведомления"})
+        return Template(
+            template_name="default.html",
+            context={
+                "title": "Настройки",
+                "initial_page": "settings",
+            },
+        )

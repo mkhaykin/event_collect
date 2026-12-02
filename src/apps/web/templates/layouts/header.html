@@ -1,0 +1,30 @@
+<!-- src/apps/web_ui/templates/layouts/header.html -->
+{% extends "layouts/base.html" %}
+
+{% block page_content %}
+<div class="flex flex-col h-full">
+    <!-- Сетка шапки -->
+    <header class="h-16 bg-[#1e293b] border border-slate-700 rounded-xl flex items-center justify-between px-6 mb-6">
+
+        <div class="w-1/4 flex items-center">
+            <h2 id="main-page-title" class="text-lg font-semibold text-slate-100">{{ title or "Система" }}</h2>
+        </div>
+
+        <div class="w-1/2 flex items-center">
+            <div id="global-time-machine"></div>
+        </div>
+
+        <div class="w-1/4 flex items-center justify-end space-x-3 border-l border-slate-700/50 pl-4">
+            {% include "blocks/user.html" %}
+        </div>
+
+    </header>
+
+    <!-- тело контента страницы -->
+    <div class="flex-1">
+        <div id="page-body-content" class="h-full">
+            <div class="text-slate-400 text-sm animate-pulse">Загрузка контента...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

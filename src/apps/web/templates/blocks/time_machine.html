@@ -1,0 +1,51 @@
+<!-- src/apps/web/templates/blocks/time_machine.html -->
+<!-- машина времени -->
+<form id="global-filters"
+      class="flex items-center space-x-3 flex-1 justify-start"
+      hx-preserve="true"
+      x-data="{ isLive: true, anchorTime: '' }"
+      x-init="const now = new Date(); const offset = now.getTimezoneOffset() * 60000; anchorTime = (new Date(now - offset)).toISOString().slice(0, 16);"
+      @change="
+      if ($el.checkValidity()) {
+        htmx.trigger('body', 'globalFilterChanged');
+      }
+      "
+>
+    <div class="bg-[#0f172a] rounded-lg p-0.5 flex border border-slate-700 select-none">
+        <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
+            <input type="radio" name="global_period" value="1h" checked class="hidden">1 час
+        </label>
+        <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
+            <input type="radio" name="global_period" value="1d" class="hidden">1 день
+        </label>
+        <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
+            <input type="radio" name="global_period" value="1w" class="hidden">1 неделя
+        </label>
+    </div>
+    <div class="flex items-center bg-[#0f172a] border border-slate-700 rounded-lg px-2 py-1 space-x-2">
+        <label class="px-2 py-0.5 text-[10px] font-bold uppercase rounded border transition cursor-pointer select-none"
+               :class="isLive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20'"
+        >
+            <input type="checkbox"
+                   class="hidden"
+                   x-model="isLive"
+                   @change="if(!isLive) { const n = new Date(); anchorTime = (new Date(n - (n.getTimezoneOffset() * 60000))).toISOString().slice(0, 16); }"
+            >
+            <span x-text="isLive ? 'Live' : 'Архив'"></span>
+        </label>
+        <input type="datetime-local"
+               class="bg-transparent text-xs font-medium text-slate-300 focus:outline-none border-none p-0"
+               :disabled="isLive"
+               :class="isLive ? 'opacity-30 cursor-not-allowed' : 'opacity-100 focus:border-sky-500'"
+               :name="isLive ? '' : 'global_anchor'"
+               x-model="anchorTime"
+               required
+               @focusout="
+                   if (!anchorTime) {
+                       const n = new Date();
+                       anchorTime = (new Date(n - (n.getTimezoneOffset() * 60000))).toISOString().slice(0, 16);
+                   }
+               "
+        >
+    </div>
+</form>

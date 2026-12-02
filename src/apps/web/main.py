@@ -8,6 +8,7 @@ from litestar.static_files import StaticFilesConfig
 from litestar.status_codes import HTTP_204_NO_CONTENT
 from litestar.template import TemplateConfig
 
+from apps.web.controllers.pages import WebHtmxPagesController
 from apps.web.controllers.web import WebUiController
 from apps.web.controllers.widgets import WebUiWidgetsController
 
@@ -36,6 +37,7 @@ def create_app() -> Litestar:
         route_handlers=[
             WebUiController,
             WebUiWidgetsController,
+            WebHtmxPagesController,
             disable_favicon,
         ],
         template_config=TemplateConfig(

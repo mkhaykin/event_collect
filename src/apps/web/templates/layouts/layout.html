@@ -1,0 +1,12 @@
+<!-- src/apps/web_ui/templates/layouts/layout.html -->
+{% extends "layouts/header.html" %}
+
+{% block page_inject %}
+    <!-- инжектор F5-дефолтов -->
+    <div hx-get="/pages/{{ initial_page or 'overview' }}"
+         hx-trigger="load"
+         hx-target="#page-body-content"
+         hx-swap="innerHTML"
+         class="hidden">
+    </div>
+{% endblock %}
