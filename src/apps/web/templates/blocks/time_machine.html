@@ -13,15 +13,13 @@
 >
     <div class="bg-[#0f172a] rounded-lg p-0.5 flex border border-slate-700 select-none">
         <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
-            <input type="radio" name="global_period" value="1h" checked class="hidden" @change="$dispatch('filter-updated')">1 час
+            <input type="radio" name="global_period" value="1h" checked class="hidden" @change="$dispatch('filter-updated')">1h
         </label>
         <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
-            <input type="radio" name="global_period" value="1d" class="hidden" @change="$dispatch('filter-updated')">1
-            день
+            <input type="radio" name="global_period" value="1d" class="hidden" @change="$dispatch('filter-updated')">1d
         </label>
         <label class="px-3 py-1 text-xs font-medium cursor-pointer rounded-md text-slate-400 has-[:checked]:bg-sky-500 has-[:checked]:text-white">
-            <input type="radio" name="global_period" value="1w" class="hidden" @change="$dispatch('filter-updated')">1
-            неделя
+            <input type="radio" name="global_period" value="1w" class="hidden" @change="$dispatch('filter-updated')">1w
         </label>
     </div>
     <div class="flex items-center bg-[#0f172a] border border-slate-700 rounded-lg px-2 py-1 space-x-2">
