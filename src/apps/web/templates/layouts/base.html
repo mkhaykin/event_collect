@@ -9,10 +9,10 @@
     <script src="/static/js/tailwindcss.js"></script>
     <script defer src="/static/js/alpine.min.js"></script>
 </head>
-<body class="bg-[#0f172a] text-slate-200 min-h-screen flex">
+<body class="bg-[#0f172a] text-slate-200 h-screen overflow-hidden flex">
 
     <!-- навигационное меню -->
-    <aside class="w-64 bg-[#1e293b] border-r border-slate-700 flex flex-col p-4"
+    <aside class="w-64 bg-[#1e293b] border-r border-slate-700 flex flex-col p-4 h-full overflow-y-auto flex-shrink-0"
            hx-boost="true"
            hx-target="#page-content"
            hx-select="#page-content"
@@ -43,7 +43,7 @@
     </aside>
 
     <!-- основная рабочая зона -->
-    <main class="flex-1 flex flex-col min-w-0 p-6 overflow-y-auto">
+    <main class="flex-1 flex flex-col min-w-0 h-full overflow-hidden p-6">
         <div id="page-content" class="h-full">
         {% block page_content %}
             <div class="text-slate-400 text-sm animate-pulse">Загрузка системы...</div>
