@@ -4,5 +4,34 @@
 {% block collection_details_chart_prep %}
 <input type="hidden" id="active-tab-state" name="tab" value="periods">
 
-<script>(function(){const ctx=document.getElementById('collectionDetailsChart').getContext('2d');new Chart(ctx,{type:'line',data:{labels:{{chart_labels|tojson|safe}},datasets:[{label:'Объем (ГБ)',data:{{chart_data|tojson|safe}},borderColor:'#38bdf8',backgroundColor:'rgba(56,189,248,0.05)',borderWidth:2,fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10}}},y:{grid:{color:'#334155'},ticks:{color:'#64748b',font:{size:10}}}}}});})();</script>
+<script>(function () {
+    const ctx = document.getElementById('collectionDetailsChart').getContext('2d');
+    new Chart(
+        ctx,
+        {
+            type: 'line',
+            data: {
+                labels: {{chart_labels|tojson|safe}},
+                datasets: [
+                    {
+                        label: 'Объем (ГБ)',
+                        data: {{chart_data|tojson|safe}},
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56,189,248,0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {legend: {display: false}},
+                scales: {
+                    x: {grid: {display: false}, ticks: {color: '#64748b', font: {size: 10}}},
+                    y: {grid: {color: '#334155'}, ticks: {color: '#64748b', font: {size: 10}}}
+                }
+            }
+        });
+})();</script>
 {% endblock %}

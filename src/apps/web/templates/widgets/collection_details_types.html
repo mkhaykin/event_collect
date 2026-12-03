@@ -4,5 +4,28 @@
 {% block collection_details_chart_prep %}
 <input type="hidden" id="active-tab-state" name="tab" value="types">
 
-<script>(function(){const ctx=document.getElementById('collectionDetailsChart').getContext('2d');new Chart(ctx,{type:'bar',data:{labels:{{chart_labels|tojson|safe}},datasets:[{data:{{chart_data|tojson|safe}},backgroundColor:'#a78bfa',borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#64748b',font:{size:10}}},y:{grid:{color:'#334155'},ticks:{color:'#64748b',font:{size:10}}}}}});})();</script>
+<script>(function () {
+    const ctx = document.getElementById('collectionDetailsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{chart_labels|tojson|safe}},
+            datasets: [{
+                data: {{chart_data|tojson|safe}},
+                backgroundColor: '#a78bfa',
+                borderRadius: 4,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {legend: {display: false}},
+            scales: {
+                x: {grid: {display: false}, ticks: {color: '#64748b', font: {size: 10}}},
+                y: {grid: {color: '#334155'}, ticks: {color: '#64748b', font: {size: 10}}}
+            }
+        }
+    });
+})();</script>
 {% endblock %}
