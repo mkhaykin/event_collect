@@ -1,7 +1,7 @@
 <!-- src/apps/web_ui/templates/widgets/collection_details_sources.html -->
 <div class="flex flex-col h-full justify-between"
      hx-get="/components/collection-details?tab=sources"
-     hx-trigger="globalFilterChanged from:body"
+     hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
      hx-target="#collection-details-container"
      hx-swap="innerHTML"
      hx-include="#global-filters">

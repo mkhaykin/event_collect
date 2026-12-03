@@ -6,7 +6,7 @@
     <!-- Виджет: Доступность устройств -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/availability"
-         hx-trigger="load, globalFilterChanged from:body"
+         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
         <!-- Временный скелетон-загрузчик (лоадер) -->
         <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
@@ -15,7 +15,7 @@
     <!-- Виджет: Качество отклика -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/response-quality"
-         hx-trigger="load, globalFilterChanged from:body"
+         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
         <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
     </div>
@@ -23,7 +23,7 @@
     <!-- Виджет: Сбор данных -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/collection-summary"
-         hx-trigger="load, globalFilterChanged from:body"
+         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
         <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
     </div>
@@ -35,7 +35,7 @@
     <!-- Левая колонка (Занимает 2/3 ширины): Таблица "Все устройства" -->
      <div class="lg:col-span-2 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full overflow-y-auto pr-2"
          hx-get="/components/device-table"
-         hx-trigger="load, globalFilterChanged from:body"
+         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
          <div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium animate-pulse space-x-2">
              <svg class="animate-spin h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24">
@@ -54,7 +54,7 @@
 
         <!-- инициализатор для установки дефолтного графика внутрь слота, вызывается один раз. -->
         <div hx-get="/components/collection-details?tab=periods"
-             hx-trigger="load"
+             hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
              hx-target="#collection-details-container"
              hx-swap="innerHTML"
              class="hidden">
@@ -68,7 +68,7 @@
     <div class="lg:col-span-4 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full flex flex-col">
         <div id="events-categories-container"
              hx-get="/components/events-categories"
-             hx-trigger="load"
+             hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
              hx-swap="innerHTML">
             <div class="text-slate-400 text-sm animate-pulse">Загрузка категорий...</div>
         </div>
@@ -77,7 +77,7 @@
     <!-- Последние события -->
     <div class="lg:col-span-6 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full overflow-y-auto pr-2"
          hx-get="/components/recent-events"
-         hx-trigger="load, globalFilterChanged from:body"
+         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
         <div class="text-slate-400 text-sm animate-pulse">Загрузка ленты инцидентов...</div>
     </div>

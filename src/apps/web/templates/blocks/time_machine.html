@@ -4,7 +4,12 @@
       class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:space-x-4 w-full sm:flex-1 justify-start min-w-0"
       hx-preserve="true"
       x-data="{ isLive: true, anchorTime: '' }"
-      x-init="const now = new Date(); const offset = now.getTimezoneOffset() * 60000; anchorTime = (new Date(now - offset)).toISOString().slice(0, 16);"
+      x-init="
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      anchorTime = (new Date(now - offset)).toISOString().slice(0, 16);
+      $nextTick(() => { $dispatch('time-machine-ready'); });
+      "
       @filter-updated.stop="
         if ($el.checkValidity()) {
             htmx.trigger('body', 'globalFilterChanged');
