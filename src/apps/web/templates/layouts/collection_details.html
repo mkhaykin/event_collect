@@ -1,0 +1,54 @@
+<!-- src/apps/web_ui/templates/layouts/collection_details.html -->
+{% import "blocks/macros.html" as macros %}
+
+{% set widget_trigger = "globalFilterChanged from:body" %}
+{% set widget_include = "#global-filters, #active-tab-state" %}
+
+<div class="flex flex-col h-full justify-between"
+     hx-get="/components/collection-details"
+     hx-trigger="{{ widget_trigger }}"
+     hx-target="#collection-details-container"
+     hx-swap="innerHTML"
+     hx-include="{{ widget_include }}"
+>
+
+    <div>
+        <h3 class="text-base font-semibold text-slate-100 mb-4">Детализация сбора</h3>
+        <div class="flex border-b border-slate-700 text-xs font-medium mb-4 select-none">
+
+            <button class="pb-2 px-2 focus:outline-none text-slate-400 hover:text-sky-400 transition"
+                    hx-get="/components/collection-details?tab=periods"
+                    hx-target="#collection-details-container"
+                    hx-swap="innerHTML"
+            >
+                По периодам
+            </button>
+
+            <button class="pb-2 px-2 focus:outline-none text-slate-400 hover:text-sky-400 transition"
+                    hx-get="/components/collection-details?tab=sources"
+                    hx-target="#collection-details-container"
+                    hx-swap="innerHTML"
+            >
+                По источникам
+            </button>
+
+            <button class="pb-2 px-2 focus:outline-none text-slate-400 hover:text-sky-400 transition"
+                    hx-get="/components/collection-details?tab=types"
+                    hx-target="#collection-details-container"
+                    hx-swap="innerHTML"
+            >
+                По типам
+            </button>
+
+        </div>
+    </div>
+
+    <div class="relative w-full h-40 flex items-center justify-center">
+        <canvas id="collectionDetailsChart">
+            {{ macros.spinner("Загрузка данных...") }}
+        </canvas>
+    </div>
+</div>
+
+{% block collection_details_chart_prep %}
+{% endblock %}
