@@ -1,5 +1,5 @@
 <!-- src/apps/web/templates/blocks/widgets.html -->
-
+{% import "blocks/macros.html" as macros %}
 <!-- Наш верхний ряд карточек-виджетов ложится в красивую сетку Flex/Grid -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 flex-shrink-0">
 
@@ -8,8 +8,7 @@
          hx-get="/components/availability"
          hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
-        <!-- Временный скелетон-загрузчик (лоадер) -->
-        <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
+        {{ macros.spinner("Доступность устройств...") }}
     </div>
 
     <!-- Виджет: Качество отклика -->
@@ -17,7 +16,7 @@
          hx-get="/components/response-quality"
          hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
-        <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
+        {{ macros.spinner("Качество отклика...") }}
     </div>
 
     <!-- Виджет: Сбор данных -->
@@ -25,7 +24,7 @@
          hx-get="/components/collection-summary"
          hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
-        <div class="animate-pulse flex space-x-4"><div class="flex-1 space-y-4 py-1"><div class="h-4 bg-slate-700 rounded"></div></div></div>
+        {{ macros.spinner("Сбор данных...") }}
     </div>
 </div>
 
@@ -37,19 +36,13 @@
          hx-get="/components/device-table"
          hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
-         <div class="flex items-center justify-center h-full text-slate-400 text-sm font-medium animate-pulse space-x-2">
-             <svg class="animate-spin h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24">
-                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-             </svg>
-             <span>Загрузка реестра хостов...</span>
-         </div>
+         {{ macros.spinner("Загрузка реестра хостов...") }}
     </div>
 
     <!-- График "Детализация сбора" с табами (1/3 ширины) -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full flex flex-col justify-between">
         <div id="collection-details-container">
-            <div class="text-slate-400 text-sm animate-pulse">Загрузка деталей сбора...</div>
+        {{ macros.spinner("Загрузка деталей сбора...") }}
         </div>
 
         <!-- инициализатор для установки дефолтного графика внутрь слота, вызывается один раз. -->
@@ -70,7 +63,7 @@
              hx-get="/components/events-categories"
              hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
              hx-swap="innerHTML">
-            <div class="text-slate-400 text-sm animate-pulse">Загрузка категорий...</div>
+            {{ macros.spinner("Загрузка категорий...") }}
         </div>
     </div>
 
@@ -79,7 +72,7 @@
          hx-get="/components/recent-events"
          hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
          hx-include="#global-filters">
-        <div class="text-slate-400 text-sm animate-pulse">Загрузка ленты инцидентов...</div>
+        {{ macros.spinner("Загрузка ленты инцидентов...") }}
     </div>
 
     <!-- Панель: Быстрые действия -->
