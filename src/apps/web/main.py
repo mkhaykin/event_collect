@@ -26,6 +26,12 @@ async def disable_favicon() -> Response:
     )
 
 
+@get("/.well-known/appspecific/com.chrome.devtools.json")
+def mute_chrome_devtools() -> Response:
+    # подавление отладчика хрома
+    return Response(content={}, status_code=404)
+
+
 def create_app() -> Litestar:
     jinja_env = jinja2.Environment(
         loader=jinja2.FileSystemLoader(Path(__file__).parent / "templates"),
@@ -39,6 +45,7 @@ def create_app() -> Litestar:
             WebUiWidgetsController,
             WebHtmxPagesController,
             disable_favicon,
+            mute_chrome_devtools,
         ],
         template_config=TemplateConfig(
             directory=TEMPLATES_DIR,
