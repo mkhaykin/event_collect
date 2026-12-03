@@ -8,7 +8,7 @@
       const now = new Date();
       const offset = now.getTimezoneOffset() * 60000;
       anchorTime = (new Date(now - offset)).toISOString().slice(0, 16);
-      $nextTick(() => { $dispatch('time-machine-ready'); });
+      $nextTick(() => { $dispatch('filter-updated'); });
       "
       @filter-updated.stop="
         if ($el.checkValidity()) {

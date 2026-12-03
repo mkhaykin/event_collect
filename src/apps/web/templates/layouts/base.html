@@ -22,23 +22,15 @@
             <p class="text-xs text-slate-400">Локальный мониторинг</p>
         </div>
         <nav class="flex-1 space-y-1">
-<!--            <button hx-get="/pages/overview" hx-target="#page-body-content" hx-push-url="/" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</button>-->
-<!--            <button hx-get="/pages/availability" hx-target="#page-body-content" hx-push-url="/availability" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Доступность устройств</button>-->
-<!--            <button hx-get="/pages/collection" hx-target="#page-body-content" hx-push-url="/collection" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Сбор данных</button>-->
-<!--            <button hx-get="/pages/events" hx-target="#page-body-content" hx-push-url="/events" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">События</button>-->
-<!--            <div class="border-t border-slate-700/50 my-3"></div>-->
-<!--            <button hx-get="/pages/reports" hx-target="#page-body-content" hx-push-url="/reports" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Отчеты</button>-->
-<!--            <button hx-get="/pages/notifications" hx-target="#page-body-content" hx-push-url="/notifications" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Уведомления</button>-->
-<!--            <button hx-get="/pages/settings" hx-target="#page-body-content" hx-push-url="/settings" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Настройки</button>-->
-        <button hx-get="/pages/overview" hx-target="#page-body-content" hx-push-url="/" @click="activePage = 'overview'" :class="activePage === 'overview' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Обзор</button>
-        <button hx-get="/pages/availability" hx-target="#page-body-content" hx-push-url="/availability" @click="activePage = 'availability'" :class="activePage === 'availability' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Доступность устройств</button>
-        <button hx-get="/pages/collection" hx-target="#page-body-content" hx-push-url="/collection" @click="activePage = 'collection'" :class="activePage === 'collection' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Сбор данных</button>
-        <button hx-get="/pages/events" hx-target="#page-body-content" hx-push-url="/events" @click="activePage = 'events'" :class="activePage === 'events' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">События</button>
-        <div class="border-t border-slate-700/50 my-3"></div>
-        <button hx-get="/pages/reports" hx-target="#page-body-content" hx-push-url="/reports" @click="activePage = 'reports'" :class="activePage === 'reports' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Отчеты</button>
-        <button hx-get="/pages/notifications" hx-target="#page-body-content" hx-push-url="/notifications" @click="activePage = 'notifications'" :class="activePage === 'notifications' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Уведомления</button>
-        <button hx-get="/pages/settings" hx-target="#page-body-content" hx-push-url="/settings" @click="activePage = 'settings'" :class="activePage === 'settings' ? 'bg-slate-700 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-700'" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium transition focus:outline-none">Настройки</button>
-
+            <button hx-get="/pages/overview" hx-target="#page-body-content" hx-push-url="/" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Обзор</button>
+            <button hx-get="/pages/availability" hx-target="#page-body-content" hx-push-url="/availability" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Доступность устройств</button>
+            <button hx-get="/pages/collection" hx-target="#page-body-content" hx-push-url="/collection" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Сбор данных</button>
+            <button hx-get="/pages/events" hx-target="#page-body-content" hx-push-url="/events" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">События</button>
+            <div class="border-t border-slate-700/50 my-3"></div>
+            <button hx-get="/pages/reports" hx-target="#page-body-content" hx-push-url="/reports" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Отчеты</button>
+            <button hx-get="/pages/notifications" hx-target="#page-body-content" hx-push-url="/notifications" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Уведомления</button>
+            <button hx-get="/pages/settings" hx-target="#page-body-content" hx-push-url="/settings" class="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition">Настройки</button>
+            <div class="border-t border-slate-700/50 my-3"></div>
         </nav>
     </aside>
 

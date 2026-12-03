@@ -1,29 +1,36 @@
 <!-- src/apps/web/templates/blocks/widgets.html -->
 {% import "blocks/macros.html" as macros %}
+
+{% set widget_trigger = "load[document.getElementById('global-filters') && document.getElementById('global-filters').checkValidity()], globalFilterChanged from:body" %}
+{% set widget_include = "#global-filters" %}
+
 <!-- Наш верхний ряд карточек-виджетов ложится в красивую сетку Flex/Grid -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6 flex-shrink-0">
 
     <!-- Виджет: Доступность устройств -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/availability"
-         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-         hx-include="#global-filters">
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
         {{ macros.spinner("Доступность устройств...") }}
     </div>
 
     <!-- Виджет: Качество отклика -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/response-quality"
-         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-         hx-include="#global-filters">
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
         {{ macros.spinner("Качество отклика...") }}
     </div>
 
     <!-- Виджет: Сбор данных -->
     <div class="bg-[#1e293b] border border-slate-700 rounded-xl p-5"
          hx-get="/components/collection-summary"
-         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-         hx-include="#global-filters">
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
         {{ macros.spinner("Сбор данных...") }}
     </div>
 </div>
@@ -34,8 +41,9 @@
     <!-- Левая колонка (Занимает 2/3 ширины): Таблица "Все устройства" -->
      <div class="lg:col-span-2 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full overflow-y-auto pr-2"
          hx-get="/components/device-table"
-         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-         hx-include="#global-filters">
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
          {{ macros.spinner("Загрузка реестра хостов...") }}
     </div>
 
@@ -47,10 +55,12 @@
 
         <!-- инициализатор для установки дефолтного графика внутрь слота, вызывается один раз. -->
         <div hx-get="/components/collection-details?tab=periods"
-             hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
+             hx-trigger="{{ widget_trigger }}"
+             hx-include="{{ widget_include }}"
              hx-target="#collection-details-container"
              hx-swap="innerHTML"
-             class="hidden">
+             class="hidden"
+        >
         </div>
     </div>
 </div>
@@ -61,8 +71,10 @@
     <div class="lg:col-span-4 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full flex flex-col">
         <div id="events-categories-container"
              hx-get="/components/events-categories"
-             hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-             hx-swap="innerHTML">
+             hx-trigger="{{ widget_trigger }}"
+             hx-include="{{ widget_include }}"
+             hx-swap="innerHTML"
+        >
             {{ macros.spinner("Загрузка категорий...") }}
         </div>
     </div>
@@ -70,8 +82,9 @@
     <!-- Последние события -->
     <div class="lg:col-span-6 bg-[#1e293b] border border-slate-700 rounded-xl p-6 h-full overflow-y-auto pr-2"
          hx-get="/components/recent-events"
-         hx-trigger="time-machine-ready from:window, globalFilterChanged from:body"
-         hx-include="#global-filters">
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
         {{ macros.spinner("Загрузка ленты инцидентов...") }}
     </div>
 
