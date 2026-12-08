@@ -24,11 +24,15 @@ class AvailabilityWidgetContext(BaseModel):
 
     @computed_field
     def online_pct(self) -> str:
-        return str(round(100 * self.online_count / self._devices, 2))
+        if self._devices:
+            return str(round(100 * self.online_count / self._devices, 2))
+        return "-"
 
     @computed_field
     def offline_pct(self) -> str:
-        return str(round(100 * self.offline_count / self._devices, 2))
+        if self._devices:
+            return str(round(100 * self.offline_count / self._devices, 2))
+        return "-"
 
     @computed_field
     def has_offline_alerts(self) -> bool:
