@@ -56,6 +56,7 @@ class Store:
                 float(result.packet_loss),
                 int(result.probes_sent),
                 result.error_message or "",
+                # TODO тут время когда сделали пачку
             )
             for result in probes
         ]
@@ -72,6 +73,7 @@ class Store:
                 "packet_loss",
                 "probes_sent",
                 "error_message",
+                # TODO тут время когда сделали пачку
             ],
         )
 
