@@ -49,6 +49,7 @@ class Store:
         rows = [
             (
                 result.uid,
+                result.ip,
                 result.timestamp,
                 1 if result.is_success else 0,
                 float(result.latency_ms),
@@ -64,6 +65,7 @@ class Store:
             rows,
             column_names=[
                 "uid",
+                "ip",
                 "timestamp",
                 "is_success",
                 "latency_ms",

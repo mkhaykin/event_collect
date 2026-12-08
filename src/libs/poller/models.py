@@ -11,6 +11,7 @@ class DeviceProbeResult:
     """Объект результата опроса, генерируемый воркером."""
 
     uid: str
+    ip: str
     is_success: bool
     latency_ms: float = 0.0
     packet_loss: float = 0.0

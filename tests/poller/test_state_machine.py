@@ -20,14 +20,14 @@ async def test_state_machine_streaks_and_transitions():
 
     # 1. Симулируем 3 последовательных успешных пробы -> переход в online
     for _ in range(3):
-        await sm._process_single_result(DeviceProbeResult(uid="dev-1", is_success=True))
+        await sm._process_single_result(DeviceProbeResult(uid="dev-1", ip="127.0.0.1", is_success=True))
 
     assert sm._states["dev-1"].current_status == "online"
     mock_notifier.notify_online.assert_called_once_with("dev-1")
 
     # 2. Симулируем 3 последовательных сбоя -> переход в offline
     for _ in range(3):
-        await sm._process_single_result(DeviceProbeResult(uid="dev-1", is_success=False))
+        await sm._process_single_result(DeviceProbeResult(uid="dev-1", ip="127.0.0.1", is_success=False))
 
     assert sm._states["dev-1"].current_status == "offline"
     mock_notifier.notify_offline.assert_called_once_with("dev-1")
@@ -48,7 +48,7 @@ async def test_state_machine_dynamic_scheduling_and_probes():
 
     # Переводим девайс в online
     for _ in range(3):
-        await sm._process_single_result(DeviceProbeResult(uid="dev-1", is_success=True))
+        await sm._process_single_result(DeviceProbeResult(uid="dev-1", ip="127.0.0.1", is_success=True))
 
     # Для online статуса
     assert sm.get_probes_config("dev-1") == 3  # 3 пробы для онлайна

@@ -54,6 +54,7 @@ class DeviceNetworkWorker:
 
                 result = DeviceProbeResult(
                     uid=uid,
+                    ip=ip,
                     is_success=is_ok,
                     latency_ms=latency,
                     packet_loss=loss,
@@ -64,6 +65,7 @@ class DeviceNetworkWorker:
             self._logger.error("Timeout Error для %s", uid)
             result = DeviceProbeResult(
                 uid=uid,
+                ip=ip,
                 is_success=False,
                 packet_loss=100.0,
                 probes_sent=probes_count,
@@ -74,6 +76,7 @@ class DeviceNetworkWorker:
             self._logger.exception("An exception occurred %s", uid)
             result = DeviceProbeResult(
                 uid=uid,
+                ip=ip,
                 is_success=False,
                 packet_loss=100.0,
                 probes_sent=probes_count,
