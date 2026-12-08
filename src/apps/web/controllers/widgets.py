@@ -1,4 +1,5 @@
 # src/apps/web/widgets.py
+from datetime import datetime
 from typing import Literal
 
 from litestar import Controller, get
@@ -55,18 +56,17 @@ class WebUiWidgetsController(Controller):
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str | None = None,
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 1: Рендерит доступность устройств."""
         dto: BackendAvailabilityResponse = await metrics_client.get_availability(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = AvailabilityWidgetContext(
             online_count=dto.online_count,
             offline_count=dto.offline_count,
         )
-
         return Template(template_name="widgets/device_availability.html", context=view_context.model_dump())
 
     @get("/response-quality")

@@ -1,5 +1,6 @@
 # src/apps/web/backend_client.py
 import logging
+from datetime import datetime
 
 import httpx
 from litestar.exceptions import ServiceUnavailableException
@@ -73,13 +74,13 @@ class BackendMetricsClient:
     async def get_availability(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendAvailabilityResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/availability",

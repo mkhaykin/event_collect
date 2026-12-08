@@ -3,11 +3,16 @@
 <form id="global-filters"
       class="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:space-x-4 w-full sm:flex-1 justify-start min-w-0"
       hx-preserve="true"
-      x-data="{ isLive: true, anchorTime: '' }"
+      x-data="{
+        isLive: true,
+        anchorTime: '',
+        getCurrentDate() {
+            const n = new Date();
+            return (new Date(n - (n.getTimezoneOffset() * 60000))).toISOString().slice(0, 19);
+        }
+      }"
       x-init="
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      anchorTime = (new Date(now - offset)).toISOString().slice(0, 16);
+      anchorTime = getCurrentDate();
       $nextTick(() => { $dispatch('filter-updated'); });
       "
       @filter-updated.stop="
@@ -36,8 +41,7 @@
                    x-model="isLive"
                    @change="
                        if(!isLive) {
-                            const n = new Date();
-                            anchorTime = (new Date(n - (n.getTimezoneOffset() * 60000))).toISOString().slice(0, 16);
+                            anchorTime = getCurrentDate();
                        }
                        $dispatch('filter-updated');
                    "
@@ -45,6 +49,7 @@
             <span x-text="isLive ? 'Live' : 'Архив'"></span>
         </label>
         <input type="datetime-local"
+               step="1"
                class="bg-transparent text-xs font-medium text-slate-300 focus:outline-none border-none p-0"
                :disabled="isLive"
                :class="isLive ? 'opacity-30 cursor-not-allowed' : 'opacity-100 focus:border-sky-500'"
@@ -53,8 +58,7 @@
                required
                @focusout="
                    if (!anchorTime) {
-                       const n = new Date();
-                       anchorTime = (new Date(n - (n.getTimezoneOffset() * 60000))).toISOString().slice(0, 16);
+                       anchorTime = getCurrentDate();
                        $nextTick(() => { $dispatch('filter-updated'); });
                    }
                "
@@ -66,3 +70,5 @@
         >
     </div>
 </form>
+
+<script src="/static/js/app/global-filters.js"></script>
