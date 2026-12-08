@@ -1,11 +1,14 @@
 # src/apps/api/controllers/metrics.py
 import random
+from collections import defaultdict
 from datetime import datetime
 from typing import Literal
 
 from litestar import Controller, Request, get
+from litestar.di import Provide
 from pydantic import ValidationError
 
+from apps.api.clickhouse_backend import ClickhouseBackend
 from libs.models.availability import BackendAvailabilityResponse
 from libs.models.collection_details import (
     BackendCollectionDetailsPeriodsResponse,
@@ -21,21 +24,45 @@ from libs.models.events_categories import (
 from libs.models.recent_events import BackendRecentEventsResponse, EventItem
 from libs.models.response_quality import BackendResponseQualityResponse
 
+PERIODS_TYPE = Literal["1h", "1d", "1w", "1m"]
+
+# TODO месяц пока считаем не корректно. Извиняет только то, что в веб морде месяц вообще убрал ...
+GLOBAL_PERIODS: defaultdict[str, int] = defaultdict(
+    lambda: 1,
+    {
+        "1h": 1,
+        "1d": 24,
+        "1w": 24 * 7,
+        "1m": 24 * 30,
+    },
+)
+
 
 class MetricsApiController(Controller):
     path = "/api/v1/metrics"
     tags = ["Backend JSON Metrics API"]
 
+    dependencies = {"store": Provide(ClickhouseBackend.factory, sync_to_thread=False)}
+
     @get("/availability")
     async def get_availability_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",
-        global_date: str | None = None,  # noqa: ARG002
+        store: ClickhouseBackend,
+        global_period: PERIODS_TYPE = "1h",
+        global_date: datetime | None = None,
     ) -> BackendAvailabilityResponse:
         """Возвращает срез состояния пула устройств."""
+        result = await store.get_devices_availability(
+            hours_delta=GLOBAL_PERIODS[global_period],
+            global_date=global_date,
+        )
+        if not result:
+            # TODO ... не то
+            return BackendAvailabilityResponse(online_count=0, offline_count=0)
+
         return BackendAvailabilityResponse(
-            online_count=622 if global_period == "1h" else 700,
-            offline_count=22,
+            online_count=result.cur_online,
+            offline_count=result.cur_offline,
         )
 
     @get("/response_quality")
