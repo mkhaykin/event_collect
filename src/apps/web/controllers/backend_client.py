@@ -21,6 +21,8 @@ from libs.null_logger import NullLogger
 
 
 class BackendMetricsClient:
+    # TODO Клиент анемичный, почти полная копипаста методов.
+    #  Напрашивается на переделку, но пока не до этого
     def __init__(
         self,
         base_url: str = "http://api:8000/api/v1/metrics",
@@ -91,13 +93,13 @@ class BackendMetricsClient:
     async def get_response_quality(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendResponseQualityResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/response_quality",
@@ -108,13 +110,13 @@ class BackendMetricsClient:
     async def get_collection_summary(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendCollectionSummaryResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/collection_summary",
@@ -125,13 +127,13 @@ class BackendMetricsClient:
     async def get_device_table(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendDeviceTableResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/device_table",
@@ -142,13 +144,13 @@ class BackendMetricsClient:
     async def get_recent_events(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendRecentEventsResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/recent_events",
@@ -159,13 +161,13 @@ class BackendMetricsClient:
     async def get_events_categories(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendEventsCategoriesResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/events_categories",
@@ -176,13 +178,13 @@ class BackendMetricsClient:
     async def get_collection_details_periods(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendCollectionDetailsPeriodsResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/collection_details_periods",
@@ -193,13 +195,13 @@ class BackendMetricsClient:
     async def get_collection_details_sources(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendCollectionDetailsSourcesResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/collection_details_sources",
@@ -210,13 +212,13 @@ class BackendMetricsClient:
     async def get_collection_details_types(
         self,
         period: str = "1d",
-        date: str | None = None,
+        date: datetime | None = None,
     ) -> BackendCollectionDetailsTypesResponse:
         params = {
             "global_period": period,
         }
         if date:
-            params.update({"global_date": date})
+            params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
         return await self._get(
             "/collection_details_types",

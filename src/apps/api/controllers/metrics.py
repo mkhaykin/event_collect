@@ -68,20 +68,30 @@ class MetricsApiController(Controller):
     @get("/response_quality")
     async def get_response_quality_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        store: ClickhouseBackend,
+        global_period: PERIODS_TYPE = "1h",
+        global_date: datetime | None = None,
     ) -> BackendResponseQualityResponse:
         """Возвращает срез качества ответов устройств."""
+        result = await store.get_response_quality(
+            hours_delta=GLOBAL_PERIODS[global_period],
+            global_date=global_date,
+        )
+
+        if not result:
+            # TODO ... не то
+            return BackendResponseQualityResponse(avg_ping_ms=-1, drop_pct=-1)
+
         return BackendResponseQualityResponse(
-            avg_ping_ms=random.randint(3, 60),  # noqa: S311
-            drop_pct=8,
+            avg_ping_ms=result.cur_avg_latency_ms,
+            drop_pct=0,
         )
 
     @get("/collection_summary")
     async def get_collection_summary_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendCollectionSummaryResponse:
         """Возвращает срез качества ответов устройств."""
         return BackendCollectionSummaryResponse(
@@ -93,8 +103,8 @@ class MetricsApiController(Controller):
     async def get_device_table_data(
         self,
         request: Request,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendDeviceTableResponse:
         """Возвращает срез качества ответов устройств."""
         _logger = request.logger
@@ -145,8 +155,8 @@ class MetricsApiController(Controller):
     async def get_recent_events_data(
         self,
         request: Request,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendRecentEventsResponse:
         """Возвращает срез качества ответов устройств."""
         _logger = request.logger
@@ -204,8 +214,8 @@ class MetricsApiController(Controller):
     async def get_events_categories_data(
         self,
         request: Request,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendEventsCategoriesResponse:
         """Возвращает срез качества ответов устройств."""
         _logger = request.logger
@@ -232,8 +242,8 @@ class MetricsApiController(Controller):
     @get("/collection_details_periods")
     async def get_collection_details_periods_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendCollectionDetailsPeriodsResponse:
         mock_data = [12.4, 15.1, 11.2, 18.4, 22.1, 14.8, 19.3]
 
@@ -244,8 +254,8 @@ class MetricsApiController(Controller):
     @get("/collection_details_sources")
     async def get_collection_details_sources_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendCollectionDetailsSourcesResponse:
         mock_data = [45.2, 30.1, 15.4, 9.3]
 
@@ -256,8 +266,8 @@ class MetricsApiController(Controller):
     @get("/collection_details_types")
     async def get_collection_details_types_data(
         self,
-        global_period: Literal["1h", "1d", "1w", "1m"] = "1h",  # noqa: ARG002
-        global_date: str | None = None,  # noqa: ARG002
+        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
+        global_date: datetime | None = None,  # noqa: ARG002
     ) -> BackendCollectionDetailsTypesResponse:
         mock_data = [120, 85, 45, 10]
 

@@ -70,20 +70,20 @@ class WebUiWidgetsController(Controller):
         return Template(template_name="widgets/device_availability.html", context=view_context.model_dump())
 
     @get("/response-quality")
-    async def get_response_quality_widget(  # TODO переименовать в компоненты
+    async def get_response_quality_widget(
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str | None = None,
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 1: Рендерит качество отклика."""
         dto: BackendResponseQualityResponse = await metrics_client.get_response_quality(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = ResponseQualityWidgetContext(
-            avg_ping_ms=dto.avg_ping_ms,
-            drop_pct=dto.drop_pct,
+            avg_ping_ms=str(round(dto.avg_ping_ms, 2)),
+            drop_pct=str(dto.drop_pct),
         )
         return Template(template_name="widgets/response_quality.html", context=view_context.model_dump())
 
@@ -91,13 +91,13 @@ class WebUiWidgetsController(Controller):
     async def get_collection_summary_widget(
         self,
         metrics_client: BackendMetricsClient,
-        global_period: str = "1d",  # noqa: ARG002
-        global_date: str = "",  # noqa: ARG002
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 1: Рендерит информацию по сбору данных."""
         dto: BackendCollectionSummaryResponse = await metrics_client.get_collection_summary(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = CollectionSummaryWidgetContext(
             total_bytes=dto.total_bytes,
@@ -110,12 +110,12 @@ class WebUiWidgetsController(Controller):
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str = "",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 2: Рендерит расширенную таблицу хостов."""
         dto: BackendDeviceTableResponse = await metrics_client.get_device_table(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = DeviceTableContext(
             devices=[
@@ -132,32 +132,32 @@ class WebUiWidgetsController(Controller):
         return Template(template_name="widgets/device_table.html", context=view_context.model_dump())
 
     @get("/collection-details")
-    async def get_collection_details_component(
+    async def get_collection_details_widget(
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str = "",
+        global_anchor_utc: datetime | None = None,
         tab: Literal["periods", "sources", "types"] = "periods",
     ) -> Template:
         """СТРОКА 2: Детализация объема сбора логов с динамическими табами."""
         if tab == "sources":
-            return await self._collection_details_sources(metrics_client, global_period, global_date)
+            return await self._collection_details_sources(metrics_client, global_period, global_anchor_utc)
 
         elif tab == "types":
-            return await self._collection_details_types(metrics_client, global_period, global_date)
+            return await self._collection_details_types(metrics_client, global_period, global_anchor_utc)
 
-        return await self._collection_details_periods(metrics_client, global_period, global_date)
+        return await self._collection_details_periods(metrics_client, global_period, global_anchor_utc)
 
     @staticmethod
     async def _collection_details_periods(
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str = "",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         # Вариант А (Дефолт): По периодам (Линейный график)
         dto: BackendCollectionDetailsPeriodsResponse = await metrics_client.get_collection_details_periods(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = CollectionDetailsPeriodsContext(
             chart_data=dto.values,
@@ -172,12 +172,12 @@ class WebUiWidgetsController(Controller):
     async def _collection_details_sources(
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str = "",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         # Вариант Б: По источникам (Круговая диаграмма)
         dto: BackendCollectionDetailsSourcesResponse = await metrics_client.get_collection_details_sources(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = CollectionDetailsSourcesContext(
             chart_data=dto.values,
@@ -192,12 +192,12 @@ class WebUiWidgetsController(Controller):
     async def _collection_details_types(
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str = "",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         # Вариант В: По типам (Столбчатая диаграмма)
         dto: BackendCollectionDetailsTypesResponse = await metrics_client.get_collection_details_types(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
         view_context = CollectionDetailsTypesContext(
             chart_data=dto.values,
@@ -209,16 +209,16 @@ class WebUiWidgetsController(Controller):
         )
 
     @get("/events-categories")
-    async def get_events_categories_component(
+    async def get_events_categories_widget(
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str | None = None,
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 3: Детальное соотношение логов Windows по категориям."""
         dto: BackendEventsCategoriesResponse = await metrics_client.get_events_categories(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
 
         count = sum(item.count for item in dto.categories)
@@ -236,16 +236,16 @@ class WebUiWidgetsController(Controller):
         return Template(template_name="widgets/events_categories.html", context=view_context.model_dump())
 
     @get("/recent-events")
-    async def get_recent_events_component(
+    async def get_recent_events_widget(
         self,
         metrics_client: BackendMetricsClient,
         global_period: str = "1d",
-        global_date: str | None = None,
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """СТРОКА 3: Рендерит ленту последних системных алертов."""
         dto: BackendRecentEventsResponse = await metrics_client.get_recent_events(
             period=global_period,
-            date=global_date,
+            date=global_anchor_utc,
         )
 
         view_context = RecentEventsContext(

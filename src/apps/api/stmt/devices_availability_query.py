@@ -4,7 +4,7 @@ from typing import Any
 
 
 @dataclass(slots=True)
-class GetDevicesQuery:
+class GetDevicesAvailabilityQuery:
     stmt: str
     params: dict[str, Any]
 
@@ -12,13 +12,13 @@ class GetDevicesQuery:
 def get_devices_availability_query(
     hours_delta: int = 1,
     global_date: datetime | None = None,
-) -> GetDevicesQuery:
+) -> GetDevicesAvailabilityQuery:
     params = {
         "hours_delta": hours_delta,
         "global_date_passed": global_date is not None,
         "global_date": global_date or datetime.fromisocalendar(1977, 1, 1),
     }
-    result = GetDevicesQuery(
+    result = GetDevicesAvailabilityQuery(
         # TODO нет уверенности, что нужен ip
         stmt="""
 WITH
