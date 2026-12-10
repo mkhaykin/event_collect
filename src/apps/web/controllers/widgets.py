@@ -82,7 +82,7 @@ class WebUiWidgetsController(Controller):
             date=global_anchor_utc,
         )
         view_context = ResponseQualityWidgetContext(
-            avg_ping_ms=str(round(dto.avg_ping_ms, 2)),
+            avg_ping_ms=str(round(dto.avg_ping_ms, 2)) if dto.avg_ping_ms else "",
             drop_pct=str(dto.drop_pct),
         )
         return Template(template_name="widgets/response_quality.html", context=view_context.model_dump())
