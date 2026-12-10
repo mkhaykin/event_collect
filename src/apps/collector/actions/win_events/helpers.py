@@ -1,5 +1,6 @@
 import asyncio
 import json
+from dataclasses import dataclass
 from typing import Any, AsyncGenerator, Generator
 
 from pypsrp.powershell import PowerShell, PSInvocationState, RunspacePool
@@ -7,6 +8,12 @@ from pypsrp.wsman import WSMan
 
 # маркер конца потока (Sentinel)
 _STREAM_END = object()
+
+
+@dataclass(slots=True)
+class StreamStats:
+    objects_count: int = 0
+    bytes_read: int = 0
 
 
 def _get_next_chunk_safe(iterator: Any) -> Any:
@@ -66,11 +73,15 @@ async def stream_powershell_output(
 
 async def parse_json_stream(
     raw_stream: AsyncGenerator[str, None],
+    stats: StreamStats | None = None,
 ) -> AsyncGenerator[dict, None]:
     decoder = json.JSONDecoder()
     buffer = ""
     async for chunk in raw_stream:
         buffer += chunk
+        if stats is not None:
+            stats.bytes_read += len(chunk)
+
         pos = 0
 
         while True:
@@ -83,6 +94,9 @@ async def parse_json_stream(
 
             try:
                 obj, pos = decoder.raw_decode(buffer, pos)
+                if stats is not None:
+                    stats.objects_count += 1
+
                 yield obj
             except json.JSONDecodeError:
                 buffer = buffer[pos:]
