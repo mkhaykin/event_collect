@@ -24,7 +24,7 @@ class DeviceStatus(IntEnum):
     DELETED = 2
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class DeviceDiscovery:
     device_uid: str
     status: int

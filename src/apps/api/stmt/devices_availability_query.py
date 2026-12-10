@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class GetDevicesAvailabilityQuery:
     stmt: str
     params: dict[str, Any]

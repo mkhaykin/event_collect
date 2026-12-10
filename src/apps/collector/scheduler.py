@@ -7,7 +7,7 @@ from libs.models.task import TaskDescription
 from libs.null_logger import NullLogger
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class JobInfo:
     next_run: float | int
     interval: float | int

@@ -63,7 +63,7 @@ class CollectResult:
         return max(0.0, (self.finished_at - self.started_at) / 1000.0)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceOnlineCommand:
     """Внутренняя команда на постановку устройства в расписание."""
 
@@ -71,7 +71,7 @@ class DeviceOnlineCommand:
     received_at: float = time.time()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceOfflineCommand:
     """Внутренняя command на удаление устройства из расписания."""
 
@@ -79,7 +79,7 @@ class DeviceOfflineCommand:
     received_at: float = time.time()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceUpdatedCommand:
     """Внутренняя command на обновление конфигурации устройства и переделки расписания."""
 
@@ -87,7 +87,7 @@ class DeviceUpdatedCommand:
     received_at: float = time.time()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class JobFinishedCommand:
     """Команда завершения выполнения задачи сбора для обновления JobScheduler."""
 

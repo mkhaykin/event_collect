@@ -6,7 +6,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceProbeResult:
     """Объект результата опроса, генерируемый воркером."""
 

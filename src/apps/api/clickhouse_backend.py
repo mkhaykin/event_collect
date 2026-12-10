@@ -11,7 +11,7 @@ from apps.api.stmt.response_quality_query import get_response_quality_query
 from libs.store import get_client
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class DevicesAvailabilityResult:
     prev_from: str
     prev_to: str
@@ -24,7 +24,7 @@ class DevicesAvailabilityResult:
     cur_offline: int
 
 
-@dataclass(slots=True)
+@dataclass(frozen=True, slots=True)
 class ResponseQualityResult:
     prev_from: str
     prev_to: str

@@ -14,7 +14,7 @@ from libs.models.config import DeviceConfig
 from libs.null_logger import NullLogger
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class Result:
     action: Literal["created", "updated", "deleted", "none"] = "none"
     new_value: DeviceConfig | None = None

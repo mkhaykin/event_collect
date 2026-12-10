@@ -2,7 +2,7 @@ import time
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceCreatedCommand:
     """Внутренняя команда на постановку устройства в расписание."""
 
@@ -10,7 +10,7 @@ class DeviceCreatedCommand:
     received_at: float = time.time()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceDeletedCommand:
     """Внутренняя команда на постановку устройства в расписание."""
 
@@ -18,7 +18,7 @@ class DeviceDeletedCommand:
     received_at: float = time.time()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class DeviceUpdatedCommand:
     """Внутренняя команда на постановку устройства в расписание."""
 

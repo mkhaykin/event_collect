@@ -17,7 +17,7 @@ class DeviceStatus(IntEnum):
     ONLINE = 1
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class DeviceOnline:
     device_uid: str
     status: int
