@@ -6,9 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl ca-certificates \
     libcap2-bin iputils-ping
 
-ADD https://astral.sh/uv/install.sh /uv-installer.sh
-
-RUN sh /uv-installer.sh && rm /uv-installer.sh
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 ENV PATH="/root/.local/bin/:$PATH"
 ENV UV_NO_DEV=1
