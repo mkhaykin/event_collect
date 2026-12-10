@@ -23,6 +23,7 @@ from libs.collector.models import (
     JobFinishedCommand,
 )
 from libs.config import config
+from libs.model_saver import EventSaver, IEventModel
 from libs.null_logger import NullLogger
 from libs.service_tracker import ServiceLifecycleTracker
 from libs.store import Store, get_client
@@ -94,7 +95,7 @@ class CollectorService:
 
                 elif isinstance(cmd, JobFinishedCommand):
                     self._scheduler.mark_finished(
-                        # cmd.device_uid,
+                        # cmd.device_uid,  # TODO вспомнить для чего и что такое ...
                         cmd.task_uid,
                         is_success=cmd.is_success,
                         retry_delay_sec=self.RETRY_DELAY_SEC,
@@ -227,11 +228,17 @@ class CollectorService:
             logger=logger,
         )
 
+        # собираем сохранялку для ивентов (пишем в кликхаус)
+        ch_client = await get_client()
+        event_queue: asyncio.Queue[IEventModel] = asyncio.Queue()
+        event_saver = EventSaver(ch_client, event_queue, logger=logger)
+
         runner = JobRunner(
             # TODO убираем плагины и очереди, делаем Фабрику плагинов
             plugin_registry,
             queues_registry,
             command_queue=internal_queue,
+            event_queue=event_queue,
             concurrency_limit=concurrency_limit,
             logger=logger,
         )
@@ -254,11 +261,15 @@ class CollectorService:
             logger=logger,
         )
 
+        saver_task = asyncio.create_task(event_saver.start_loop())
         try:
             async with tracker.track():
                 yield service
         finally:
             win_saver_task.cancel()
+            saver_task.cancel()
+
+            await asyncio.gather(saver_task, win_saver_task, return_exceptions=True)
 
             await valkey_client.aclose()
             await store_client.close()

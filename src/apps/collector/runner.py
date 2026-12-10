@@ -15,12 +15,13 @@ from libs.null_logger import NullLogger
 class JobRunner:
     """Изолированный исполнитель задач сбора данных с контролем конкурентности."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         # TODO все что ниже, можно в дефолты наверное, хотя как очереди в дефолты???
         plugin_registry: dict[str, type[BaseCollectAction]],  # классы коллекторов под типы задач
         queues_registry: dict[str, asyncio.Queue],  # список очередей под типы задач
         command_queue: asyncio.Queue[Any],  # TODO или очередь результата?
+        event_queue: asyncio.Queue[Any],  # очередь для сброса объектов в ClickHouse
         concurrency_limit: int = config.CONCURRENCY_LIMIT,
         *,
         logger: logging.Logger | None = None,
@@ -31,6 +32,8 @@ class JobRunner:
         self._queues_registry = queues_registry
 
         self._queue = command_queue
+        self._store_queue = event_queue
+
         self._semaphore = asyncio.Semaphore(concurrency_limit)
 
         # храним ссылки на активные задачи
@@ -96,6 +99,9 @@ class JobRunner:
                 self._logger.exception("Непредвиденный сбой при выполнении задачи для %s", task.uid)
                 is_success = False
             finally:
+                # TODO бросаем результат в очередь для записи в clickhouse
+                self._store_queue.put_nowait(result)
+
                 # отправляем команду в очередь о завершении
                 cmd = JobFinishedCommand(
                     task_uid=task.uid,

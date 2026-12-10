@@ -30,7 +30,7 @@ class DummyCollectAction:
 
         return CollectResult(
             device_uid=device.uid,
+            device_ip="127.0.0.1",
             is_success=True,
             payload={"metrics_count": 42, "firmware": "v1.2.3"},
-            execution_time_sec=exec_time,
         )

@@ -10,6 +10,7 @@ from apps.collector.actions.base import BaseCollectAction
 from apps.collector.actions.states.interface import IStateStorage
 from apps.collector.actions.win_events.event_raw import EventRaw
 from apps.collector.actions.win_events.helpers import (
+    StreamStats,
     parse_json_stream,
     stream_powershell_output,
 )
@@ -54,10 +55,8 @@ class WinEventsCollectAction(BaseCollectAction):
     #  конструктор на _extra_params!
     async def execute(self, task: TaskDescription) -> CollectResult:
         self._logger.debug("Начали выполнять задачу: %s", task.uid)
-        start_time = time.time()
-        count = 0
-        last_rec_id: int = -1
 
+        last_rec_id: int = -1
         # TODO вот это в отдельную функцию вынести
         if self._state_storage is not None:
             text = await self._state_storage.get_state(
@@ -74,6 +73,10 @@ class WinEventsCollectAction(BaseCollectAction):
                 else:
                     self._ps_script = get_ps_script(last_record_id=last_rec_id)
 
+        start_time = time.time()
+        count = 0
+        # счетчик объектов и прочитанного объема
+        stats = StreamStats()
         try:
             # port и server в параметры?
             raw_stream = stream_powershell_output(
@@ -84,7 +87,7 @@ class WinEventsCollectAction(BaseCollectAction):
                 password=self._psw,
             )
 
-            async for raw_dict in parse_json_stream(raw_stream):
+            async for raw_dict in parse_json_stream(raw_stream, stats):
                 try:
                     raw_event = EventRaw.from_json(raw_dict)
                     await asyncio.wait_for(self._queue.put(raw_event), timeout=config.QUEUE_TIMEOUT)
@@ -97,14 +100,23 @@ class WinEventsCollectAction(BaseCollectAction):
 
         except Exception as e:
             self._logger.exception("Критическая ошибка I/O стриминга WinRM для %s", task.uid)
-            return CollectResult(device_uid=task.uid, is_success=False, error_message=str(e))
+            return CollectResult(
+                device_uid=task.uid,
+                device_ip=task.host_ip,
+                is_success=False,
+                error_message=str(e),
+                started_at=int(start_time * 1000),
+                finished_at=int(time.time() * 1000),
+                collected_rows=count,
+                collected_bytes=stats.bytes_read,
+            )
 
-        exec_time = time.time() - start_time
+        fin_time = time.time()
         self._logger.info(
             "Закончили опрашивать %s. Всего отправлено строк: %s. Время выполнения: %s",
             task.uid,
             count,
-            exec_time,
+            fin_time - start_time,
         )
 
         if self._state_storage is not None and last_rec_id != -1:
@@ -117,7 +129,10 @@ class WinEventsCollectAction(BaseCollectAction):
 
         return CollectResult(
             device_uid=task.uid,
+            device_ip=task.host_ip,
             is_success=True,
-            payload={"rows_count": count},
-            execution_time_sec=exec_time,
+            started_at=int(start_time * 1000),
+            finished_at=int(fin_time * 1000),
+            collected_rows=count,
+            collected_bytes=stats.bytes_read,
         )
