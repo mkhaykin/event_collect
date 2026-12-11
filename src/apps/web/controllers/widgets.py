@@ -101,9 +101,9 @@ class WebUiWidgetsController(Controller):
         )
         view_context = CollectionSummaryWidgetContext(
             total_bytes=dto.total_bytes,
-            speed_pct=dto.speed_pct,
+            total_rows=dto.total_rows,
         )
-        return Template(template_name="widgets/data_collection.html", context=view_context.model_dump())
+        return Template(template_name="widgets/collection_summary.html", context=view_context.model_dump())
 
     @get("/device-table")
     async def get_device_table_widget(

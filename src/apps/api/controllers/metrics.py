@@ -1,5 +1,4 @@
 # src/apps/api/controllers/metrics.py
-import random
 from collections import defaultdict
 from datetime import datetime
 from typing import Literal
@@ -90,13 +89,23 @@ class MetricsApiController(Controller):
     @get("/collection_summary")
     async def get_collection_summary_data(
         self,
-        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
-        global_date: datetime | None = None,  # noqa: ARG002
+        store: ClickhouseBackend,
+        global_period: PERIODS_TYPE = "1h",
+        global_date: datetime | None = None,
     ) -> BackendCollectionSummaryResponse:
         """Возвращает срез качества ответов устройств."""
+        result = await store.get_collection_summary(
+            hours_delta=GLOBAL_PERIODS[global_period],
+            global_date=global_date,
+        )
+
+        if not result:
+            # TODO ... не то
+            return BackendCollectionSummaryResponse()
+
         return BackendCollectionSummaryResponse(
-            total_bytes=random.randint(5 * 1024 * 1024, 60 * 1024 * 1024),  # noqa: S311
-            speed_pct=12,
+            total_bytes=result.cur_collected_bytes,
+            total_rows=result.cur_collected_rows,
         )
 
     @get("/device_table")
