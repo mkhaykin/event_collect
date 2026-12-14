@@ -8,6 +8,7 @@ from apps.api.stmt.collection_summary_query import get_collection_summary_query
 from apps.api.stmt.devices_availability_query import (
     get_devices_availability_query,
 )
+from apps.api.stmt.events_categories_query import get_event_categories_query
 from apps.api.stmt.response_quality_query import get_response_quality_query
 from libs.store import get_client
 
@@ -48,6 +49,19 @@ class CollectionSummaryResult:
     cur_to: str
     cur_collected_rows: int
     cur_collected_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class EventsCategoriesItem:
+    level: int
+    event_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class EventsCategoriesResult:
+    cur_from: str
+    cur_to: str
+    items: list[EventsCategoriesItem]
 
 
 class ClickhouseBackend:
@@ -143,3 +157,36 @@ class ClickhouseBackend:
                 cur_collected_bytes=row[7],
             )
         return None
+
+    async def get_events_categories(
+        self,
+        hours_delta: int = 1,
+        global_date: datetime.datetime | None = None,
+    ) -> EventsCategoriesResult | None:
+        query = get_event_categories_query(hours_delta, global_date)
+        try:
+            rows = await self._client.query(query.stmt, query.params)
+        except Exception as e:
+            # TODO логирование
+            print(e)
+            return None
+
+        if not rows.result_rows:
+            return None
+
+        items = []
+        for row in rows.result_rows:
+            cur_from = row[2]
+            cur_to = row[3]
+            items.append(
+                EventsCategoriesItem(
+                    level=row[4],
+                    event_count=row[5],
+                ),
+            )
+        # TODO плохо
+        return EventsCategoriesResult(
+            cur_from=cur_from,
+            cur_to=cur_to,
+            items=items,
+        )

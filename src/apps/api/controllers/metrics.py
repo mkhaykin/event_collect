@@ -223,29 +223,32 @@ class MetricsApiController(Controller):
     async def get_events_categories_data(
         self,
         request: Request,
-        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
-        global_date: datetime | None = None,  # noqa: ARG002
+        store: ClickhouseBackend,
+        global_period: PERIODS_TYPE = "1h",
+        global_date: datetime | None = None,
     ) -> BackendEventsCategoriesResponse:
-        """Возвращает срез качества ответов устройств."""
+        """Возвращает срез категорий ошибок."""
         _logger = request.logger
-        mock_categories = [
-            {"level": 1, "count": 218, "pct": 17.5, "color": "#ef4444"},  # Красный (rose-500)
-            {"level": 2, "count": 386, "pct": 30.9, "color": "#f97316"},  # Оранжевый (orange-500)
-            {"level": 3, "count": 312, "pct": 25.0, "color": "#eab308"},  # Желтый (amber-500)
-            {"level": 4, "count": 332, "pct": 26.6, "color": "#3b82f6"},  # Синий (blue-500)
+
+        result = await store.get_events_categories(
+            hours_delta=GLOBAL_PERIODS[global_period],
+            global_date=global_date,
+        )
+
+        if not result:
+            # TODO ... не то
+            return BackendEventsCategoriesResponse(categories=[])
+
+        cat = [
+            EventsCategoriesItem(
+                level=item.level,
+                count=item.event_count,
+            )
+            for item in result.items
         ]
 
-        categories = []
-        for mock_category in mock_categories:
-            try:
-                category = EventsCategoriesItem.model_validate(mock_category)
-            except ValidationError:
-                _logger.exception("Ошибка валидации элемента %s", mock_category)
-            else:
-                categories.append(category)
-
         return BackendEventsCategoriesResponse(
-            categories=categories,
+            categories=cat,
         )
 
     @get("/collection_details_periods")

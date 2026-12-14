@@ -222,16 +222,32 @@ class WebUiWidgetsController(Controller):
         )
 
         count = sum(item.count for item in dto.categories)
+
+        categories = [
+            EventsCategoriesItemContext(
+                level=EventLevel(category.level),
+                count=category.count,
+                pct=str(round(100 * category.count / count, 2)) if count else "-",
+            )
+            for category in dto.categories
+        ]
+
+        zero_cat = {item.value for item in EventLevel} - {category.level for category in dto.categories}
+        for level in zero_cat:
+            categories.append(
+                EventsCategoriesItemContext(
+                    level=EventLevel(level),
+                    count=0,
+                    pct=str(round(0, 2)) if count else "-",
+                ),
+            )
+
+        # TODO подумать тут ли и так ли сортировать ...
+        categories.sort(key=lambda item: item.level.value)
+
         view_context = EventsCategoriesContext(
             total_count=count,
-            categories=[
-                EventsCategoriesItemContext(
-                    level=EventLevel(category.level),
-                    count=category.count,
-                    pct=str(round(100 * category.count / count, 2)) if category.count else "-",
-                )
-                for category in dto.categories
-            ],
+            categories=categories,
         )
         return Template(template_name="widgets/events_categories.html", context=view_context.model_dump())
 
