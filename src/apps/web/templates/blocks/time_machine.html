@@ -40,9 +40,7 @@
                    class="hidden"
                    x-model="isLive"
                    @change="
-                       if(!isLive) {
-                            anchorTime = getCurrentDate();
-                       }
+                       anchorTime = getCurrentDate();
                        $dispatch('filter-updated');
                    "
             >

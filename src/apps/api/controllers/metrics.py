@@ -164,56 +164,38 @@ class MetricsApiController(Controller):
     async def get_recent_events_data(
         self,
         request: Request,
-        global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
-        global_date: datetime | None = None,  # noqa: ARG002
+        store: ClickhouseBackend,
+        global_date: datetime | None = None,
     ) -> BackendRecentEventsResponse:
         """Возвращает срез качества ответов устройств."""
         _logger = request.logger
-        mock_events = [
-            {
-                "timestamp": int(datetime.strptime("2026-11-30 10:28", "%Y-%m-%d %H:%M").timestamp()),
-                "level": 1,  # "Критично",
-                "host": "some_host",
-                "ip": "127.0.0.1",
-                "msg": "Устройство PC-205 перешло в статус OFFLINE",
-            },
-            {
-                "timestamp": int(datetime.strptime("2026-11-30 10:15", "%Y-%m-%d %H:%M").timestamp()),
-                "level": 2,  # "Ошибка",
-                "host": "some_host",
-                "ip": "127.0.0.1",
-                "msg": "SRV-DB-01: Обнаружен брутфорс! 5000 отказов входа (ID 4625)",
-            },
-            {
-                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
-                "level": 3,  # "Предупреждение",
-                "host": "some_host",
-                "ip": "127.0.0.1",
-                "msg": "some warning",
-            },
-            {
-                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
-                "level": 4,  # "Информация",
-                "host": "some_host",
-                "ip": "127.0.0.1",
-                "msg": "info ...",
-            },
-            {
-                "timestamp": int(datetime.strptime("2026-11-30 09:42", "%Y-%m-%d %H:%M").timestamp()),
-                "level": 5,  # "?Отладка",
-                "host": "some_host",
-                "ip": "127.0.0.1",
-                "msg": "what???",
-            },
-        ]
+        try:
+            result = await store.get_recent_events(
+                global_date=global_date,
+            )
+        except:
+            _logger.exception("не смог получить данные")
+            raise
+
+        if not result:
+            # TODO ... не то
+            return BackendRecentEventsResponse(events=[])
+
         events = []
-        for mock_event in mock_events:
+        for item in result.items:
             try:
-                device = EventItem.model_validate(mock_event)
-            except ValidationError:
-                _logger.exception("Ошибка валидации элемента %s", mock_event)
-            else:
-                events.append(device)
+                events.append(
+                    EventItem(
+                        timestamp=int(item.time_created.timestamp()),
+                        host=item.computer_name,
+                        ip="127.0.0.1",  # TODO, убрать, тут сейчас его нет ...
+                        level=item.level,
+                        msg=item.message,
+                    ),
+                )
+            except:
+                _logger.exception("Ошибка валидации элемента %s", item)
+                raise
 
         return BackendRecentEventsResponse(
             events=events,

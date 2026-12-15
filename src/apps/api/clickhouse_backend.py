@@ -9,6 +9,7 @@ from apps.api.stmt.devices_availability_query import (
     get_devices_availability_query,
 )
 from apps.api.stmt.events_categories_query import get_event_categories_query
+from apps.api.stmt.recent_events_query import get_recent_events_query
 from apps.api.stmt.response_quality_query import get_response_quality_query
 from libs.store import get_client
 
@@ -62,6 +63,20 @@ class EventsCategoriesResult:
     cur_from: str
     cur_to: str
     items: list[EventsCategoriesItem]
+
+
+@dataclass(frozen=True, slots=True)
+class RecentEventItem:
+    time_created: datetime.datetime
+    computer_name: str
+    level: int
+    message: str
+
+
+@dataclass(frozen=True, slots=True)
+class RecentEventsResult:
+    cur_to: str
+    items: list[RecentEventItem]
 
 
 class ClickhouseBackend:
@@ -187,6 +202,39 @@ class ClickhouseBackend:
         # TODO плохо
         return EventsCategoriesResult(
             cur_from=cur_from,
+            cur_to=cur_to,
+            items=items,
+        )
+
+    async def get_recent_events(
+        self,
+        global_date: datetime.datetime | None = None,
+        limit: int = 10,
+    ) -> RecentEventsResult | None:
+        query = get_recent_events_query(global_date, limit)
+        try:
+            rows = await self._client.query(query.stmt, query.params)
+        except Exception as e:
+            # TODO логирование
+            print(e)
+            return None
+
+        if not rows.result_rows:
+            return None
+
+        items = []
+        for row in rows.result_rows:
+            cur_to = row[0]
+            items.append(
+                RecentEventItem(
+                    time_created=row[1],
+                    computer_name=row[2],
+                    level=row[3],
+                    message=row[4],
+                ),
+            )
+        # TODO плохо
+        return RecentEventsResult(
             cur_to=cur_to,
             items=items,
         )
