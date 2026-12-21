@@ -14,7 +14,10 @@ class WebHtmxPagesController(Controller):
 
     @get("/availability")
     async def htmx_availability_content(self) -> Template:
-        return Template(template_name="pages/overview_empty.html", context={"title": "Доступность устройств"})
+        return Template(
+            template_name="pages/availability_content.html",
+            context={"title": "Доступность устройств"},
+        )
 
     @get("/collection")
     async def htmx_collection_content(self) -> Template:

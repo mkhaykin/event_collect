@@ -1,0 +1,35 @@
+<!-- src/apps/web/templates/pages/availability_content.html -->
+{% import "blocks/macros.html" as macros %}
+
+{% set widget_trigger = "load[document.getElementById('global-filters') && document.getElementById('global-filters').checkValidity()], availabilityFilterChanged, globalFilterChanged from:body" %}
+{% set widget_include = "#global-filters, #availability-filter-form" %}
+
+<h2 id="main-page-title" hx-swap-oob="true" class="text-lg font-semibold text-slate-100">
+    {{ title }}
+</h2>
+
+<div id="global-time-machine" hx-swap-oob="true">
+    {% include "blocks/time_machine.html" %}
+</div>
+
+<div class="flex flex-col h-full min-h-0">
+    <!-- Слот панели фильтров (подгрузится один раз и заменится на форму) -->
+    <div hx-get="/components/availability-filter"
+         hx-trigger="load"
+         hx-swap="outerHTML">
+    </div>
+
+    <!-- Каркас грида (растянут до конца страницы) -->
+    <div class="bg-[#1e293b] border border-slate-700 rounded-xl flex flex-col flex-1 min-h-0 overflow-hidden">
+        <div id="availability-grid-container"
+             class="flex flex-col flex-1 min-h-0"
+             hx-get="/components/availability-grid"
+             hx-trigger="{{ widget_trigger }}"
+             hx-include="{{ widget_include }}">
+            {{ macros.spinner("Загрузка доступности устройств...") }}
+        </div>
+
+        <!-- Слот для модального окна истории -->
+        <div id="availability-modal-slot"></div>
+    </div>
+</div>

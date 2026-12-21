@@ -1,0 +1,144 @@
+<!-- templates/blocks/availability_detail.html -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+     x-data
+     @keydown.escape.window="$el.remove()"
+>
+
+    <div class="bg-[#1e293b] border border-slate-600 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+         @click.outside="$el.parentElement.remove()"
+    >
+
+        <!-- Шапка -->
+        <div class="px-6 py-4 bg-[#0f172a] border-b border-slate-700 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase bg-{{ device.status_color }}-500/10 text-{{ device.status_color }}-400 border border-{{ device.status_color }}-500/20">
+                    {{ device.status_label }}
+                </span>
+                <h3 class="text-base font-bold text-slate-100">{{ device.name }}</h3>
+                <span class="text-xs text-slate-400 font-mono">({{ device.uid }} &bull; {{ device.ip }})</span>
+            </div>
+
+            <button type="button"
+                    @click="$el.closest('.fixed').remove()"
+                    class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Контент -->
+        <div class="p-6 overflow-y-auto space-y-6 text-xs">
+
+            <!-- Сводка метрик за выбранный период -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-3.5">
+                    <span class="text-slate-400 block mb-1">Доступность (SLA)</span>
+                    <span class="text-lg font-bold font-mono text-emerald-400">{{ device.sla_pct }}%</span>
+                </div>
+                <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-3.5">
+                    <span class="text-slate-400 block mb-1">Средний отклик</span>
+                    <span class="text-lg font-bold font-mono text-sky-400">{{ device.avg_latency }}</span>
+                </div>
+                <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-3.5">
+                    <span class="text-slate-400 block mb-1">Средние потери</span>
+                    <span class="text-lg font-bold font-mono text-slate-200">{{ device.avg_loss }}</span>
+                </div>
+                <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-3.5">
+                    <span class="text-slate-400 block mb-1">Падений за период</span>
+                    <span class="text-lg font-bold font-mono {{ 'text-rose-400' if device.outages_count > 0 else 'text-slate-200' }}">
+                        {{ device.outages_count }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- График задержки (latency_ms из device_probes) -->
+            <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-4">
+                <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] mb-3">Динамика сетевой
+                    задержки (ms)</h4>
+                <div class="relative w-full h-44"
+                     x-init='
+                        $nextTick(() => {
+                            const ctx = $el.querySelector("canvas").getContext("2d");
+                            new Chart(ctx, {
+                                type: "line",
+                                data: {
+                                    labels: {{ chart_labels | tojson }},
+                                    datasets: [{
+                                        label: "Latency (ms)",
+                                        data: {{ chart_data | tojson }},
+                                        borderColor: "#38bdf8",
+                                        backgroundColor: "rgba(56, 189, 248, 0.08)",
+                                        borderWidth: 2,
+                                        fill: true,
+                                        tension: 0.3,
+                                        pointRadius: 2
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { display: false } },
+                                    scales: {
+                                        x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 10 } } },
+                                        y: { grid: { color: "#334155" }, ticks: { color: "#64748b", font: { size: 10 } } }
+                                    }
+                                }
+                            });
+                        })
+                     '
+                >
+                    <canvas id="deviceLatencyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Журнал переключений статусов (из device_states без дублей) -->
+            <div>
+                <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] mb-2">Хронология изменений
+                    статуса</h4>
+                <div class="bg-[#0f172a] border border-slate-700 rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-800/50 border-b border-slate-700 text-[11px] text-slate-400 uppercase">
+                        <tr>
+                            <th class="py-2 px-4 w-48">Время перехода (UTC)</th>
+                            <th class="py-2 px-3 w-32">Новый статус</th>
+                            <th class="py-2 px-3 w-36">Длительность</th>
+                            <th class="py-2 px-4">Причина / Ошибка пробы</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80 font-mono text-[11px]">
+                        {% for tr in transitions %}
+                        <tr>
+                            <td class="py-2 px-4 text-slate-400">{{ tr.timestamp }}</td>
+                            <td class="py-2 px-3">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-{{ tr.status_color }}-500/10 text-{{ tr.status_color }}-400">
+                                        {{ tr.status_label }}
+                                    </span>
+                            </td>
+                            <td class="py-2 px-3 text-slate-300">{{ tr.duration }}</td>
+                            <td class="py-2 px-4 text-slate-400 font-sans">{{ tr.reason or '—' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-slate-500 font-sans">
+                                За выбранный период переключений статуса не зафиксировано
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Подвал -->
+        <div class="px-6 py-3 bg-[#0f172a] border-t border-slate-700 flex justify-end flex-shrink-0">
+            <button type="button" @click="$el.closest('.fixed').remove()"
+                    class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-medium transition">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
