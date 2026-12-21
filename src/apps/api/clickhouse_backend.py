@@ -1,17 +1,19 @@
 import datetime
+import logging
 from dataclasses import dataclass
-from typing import AsyncGenerator
+from uuid import UUID
 
 from clickhouse_connect.driver import AsyncClient
 
 from apps.api.stmt.collection_summary_query import get_collection_summary_query
+from apps.api.stmt.device_table_query import get_device_table_query
 from apps.api.stmt.devices_availability_query import (
     get_devices_availability_query,
 )
 from apps.api.stmt.events_categories_query import get_event_categories_query
 from apps.api.stmt.recent_events_query import get_recent_events_query
 from apps.api.stmt.response_quality_query import get_response_quality_query
-from libs.store import get_client
+from libs.null_logger import NullLogger
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,23 +81,27 @@ class RecentEventsResult:
     items: list[RecentEventItem]
 
 
+@dataclass(frozen=True, slots=True)
+class DeviceTableResult:
+    uid: UUID
+    ip: str
+    latency_ms: float
+    status: str
+    last_probe_at: datetime.datetime
+    uptime_seconds: int
+
+    date_from: datetime.datetime
+    date_to: datetime.datetime
+
+
 class ClickhouseBackend:
-    # TODO добавить логгер
     def __init__(
         self,
-        client: AsyncClient,
+        ch_client: AsyncClient,
+        logger: logging.Logger | None = None,
     ) -> None:
-        self._client = client
-
-    @staticmethod
-    async def factory(
-        clickhouse_dsn: str = "",  # noqa: ARG004
-    ) -> AsyncGenerator["ClickhouseBackend", None]:
-        client = await get_client()
-        try:
-            yield ClickhouseBackend(client)
-        finally:
-            await client.close()
+        self._client = ch_client
+        self._logger = logger or NullLogger(__name__)
 
     async def get_devices_availability(
         self,
@@ -105,10 +111,9 @@ class ClickhouseBackend:
         query = get_devices_availability_query(hours_delta, global_date)
         try:
             rows = await self._client.query(query.stmt, query.params)
-        except Exception as e:
-            # TODO логирование
-            print(e)
-            return None
+        except:
+            self._logger.exception("Ошибка запроса")
+            raise
 
         for row in rows.result_rows:
             return DevicesAvailabilityResult(
@@ -131,10 +136,9 @@ class ClickhouseBackend:
         query = get_response_quality_query(hours_delta, global_date)
         try:
             rows = await self._client.query(query.stmt, query.params)
-        except Exception as e:
-            # TODO логирование
-            print(e)
-            return None
+        except:
+            self._logger.exception("Ошибка запроса")
+            raise
 
         for row in rows.result_rows:
             return ResponseQualityResult(
@@ -155,10 +159,9 @@ class ClickhouseBackend:
         query = get_collection_summary_query(hours_delta, global_date)
         try:
             rows = await self._client.query(query.stmt, query.params)
-        except Exception as e:
-            # TODO логирование
-            print(e)
-            return None
+        except Exception:
+            self._logger.exception("Ошибка запроса")
+            raise
 
         for row in rows.result_rows:
             return CollectionSummaryResult(
@@ -181,10 +184,9 @@ class ClickhouseBackend:
         query = get_event_categories_query(hours_delta, global_date)
         try:
             rows = await self._client.query(query.stmt, query.params)
-        except Exception as e:
-            # TODO логирование
-            print(e)
-            return None
+        except Exception:
+            self._logger.exception("Ошибка запроса")
+            raise
 
         if not rows.result_rows:
             return None
@@ -214,10 +216,9 @@ class ClickhouseBackend:
         query = get_recent_events_query(global_date, limit)
         try:
             rows = await self._client.query(query.stmt, query.params)
-        except Exception as e:
-            # TODO логирование
-            print(e)
-            return None
+        except Exception:
+            self._logger.exception("Ошибка запроса")
+            raise
 
         if not rows.result_rows:
             return None
@@ -238,3 +239,40 @@ class ClickhouseBackend:
             cur_to=cur_to,
             items=items,
         )
+
+    async def get_device_table(
+        self,
+        hours_delta: int = 1,
+        global_date: datetime.datetime | None = None,
+        limit: int = 10,
+    ) -> list[DeviceTableResult]:
+        query = get_device_table_query(hours_delta, global_date, limit)
+        try:
+            rows = await self._client.query(query.stmt, query.params)
+        except Exception:
+            self._logger.exception("Ошибка запроса")
+            raise
+
+        if not rows.result_rows:
+            return []
+
+        items = []
+        for row in rows.result_rows:
+            try:
+                items.append(
+                    DeviceTableResult(
+                        uid=row[0],
+                        ip=row[1],
+                        latency_ms=row[2],
+                        status=row[3],
+                        last_probe_at=row[4],
+                        uptime_seconds=row[5],
+                        date_from=row[6],
+                        date_to=row[7],
+                    ),
+                )
+            except Exception:
+                self._logger.exception("Ошибка сборки модели")
+                raise
+
+        return items

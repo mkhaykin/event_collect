@@ -1,11 +1,11 @@
 # src/apps/api/controllers/metrics.py
+import logging
 from collections import defaultdict
 from datetime import datetime
 from typing import Literal
 
-from litestar import Controller, Request, get
+from litestar import Controller, get
 from litestar.di import Provide
-from pydantic import ValidationError
 
 from apps.api.clickhouse_backend import ClickhouseBackend
 from libs.models.availability import BackendAvailabilityResponse
@@ -22,6 +22,7 @@ from libs.models.events_categories import (
 )
 from libs.models.recent_events import BackendRecentEventsResponse, EventItem
 from libs.models.response_quality import BackendResponseQualityResponse
+from libs.null_logger import NullLogger
 
 PERIODS_TYPE = Literal["1h", "1d", "1w", "1m"]
 
@@ -41,7 +42,9 @@ class MetricsApiController(Controller):
     path = "/api/v1/metrics"
     tags = ["Backend JSON Metrics API"]
 
-    dependencies = {"store": Provide(ClickhouseBackend.factory, sync_to_thread=False)}
+    dependencies = {
+        "store": Provide(ClickhouseBackend, sync_to_thread=False),
+    }
 
     @get("/availability")
     async def get_availability_data(
@@ -111,64 +114,54 @@ class MetricsApiController(Controller):
     @get("/device_table")
     async def get_device_table_data(
         self,
-        request: Request,
+        store: ClickhouseBackend,
         global_period: PERIODS_TYPE = "1h",  # noqa: ARG002
         global_date: datetime | None = None,  # noqa: ARG002
+        logger: logging.Logger | None = None,
     ) -> BackendDeviceTableResponse:
         """Возвращает срез качества ответов устройств."""
-        _logger = request.logger
-        mock_devices = [
-            {
-                "uid": "PC-201",
-                "ip": "192.168.1.50",
-                "last_ping_ms": 4,
-                "uptime_sec": 1227600,
-                "last_check": "10:28:15",
-            },
-            {
-                "uid": "SRV-DB-01",
-                "ip": "10.0.4.12",
-                "last_ping_ms": 1,
-                "uptime_sec": 11066400 + 56,
-                "last_check": "10:29:01",
-            },
-            {
-                "uid": "PC-205",
-                "ip": "192.168.1.55",
-                "last_ping_ms": None,
-                "uptime_sec": None,
-                "last_check": "09:15:32",
-            },
-            {
-                "uid": "ROUTER-GW",
-                "ip": "192.168.1.1",
-                "last_ping_ms": 2,
-                "uptime_sec": 29588400 + 78,
-                "last_check": "10:28:59",
-            },
-        ]
-        devices = []
-        for mock_device in mock_devices:
-            try:
-                device = DeviceItem.model_validate(mock_device)
-            except ValidationError:
-                _logger.exception("Ошибка валидации элемента %s", mock_device)
-            else:
-                devices.append(device)
+        _logger = logger or NullLogger(__name__)
 
-        return BackendDeviceTableResponse(
-            devices=devices,
+        result = await store.get_device_table(
+            hours_delta=GLOBAL_PERIODS[global_period],
+            global_date=global_date,
         )
+
+        if not result:
+            # TODO ... не то
+            return BackendDeviceTableResponse(devices=[])
+
+        devices = []
+        for item in result:
+            try:
+                device = DeviceItem(
+                    uid=str(item.uid),
+                    ip=str(item.ip),
+                    uptime_sec=item.uptime_seconds,
+                    last_ping_ms=item.latency_ms,
+                    last_check=int(item.last_probe_at.timestamp()),
+                )
+                devices.append(device)
+            except:
+                _logger.exception("чет сломалось .... для %s", item)
+                raise
+
+        try:
+            ans = BackendDeviceTableResponse(devices=devices)
+        except:
+            _logger.exception("еще чет сломалось .... для %s", devices)
+            raise
+        return ans
 
     @get("/recent_events")
     async def get_recent_events_data(
         self,
-        request: Request,
         store: ClickhouseBackend,
         global_date: datetime | None = None,
+        logger: logging.Logger | None = None,
     ) -> BackendRecentEventsResponse:
         """Возвращает срез качества ответов устройств."""
-        _logger = request.logger
+        _logger = logger or NullLogger(__name__)
         try:
             result = await store.get_recent_events(
                 global_date=global_date,
@@ -204,13 +197,13 @@ class MetricsApiController(Controller):
     @get("/events_categories")
     async def get_events_categories_data(
         self,
-        request: Request,
         store: ClickhouseBackend,
         global_period: PERIODS_TYPE = "1h",
         global_date: datetime | None = None,
+        logger: logging.Logger | None = None,
     ) -> BackendEventsCategoriesResponse:
         """Возвращает срез категорий ошибок."""
-        _logger = request.logger
+        _logger = logger or NullLogger(__name__)
 
         result = await store.get_events_categories(
             hours_delta=GLOBAL_PERIODS[global_period],

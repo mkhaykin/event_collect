@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, computed_field
 
 
@@ -5,23 +7,37 @@ class DeviceItem(BaseModel):
     uid: str
     ip: str
     uptime_sec: int | None
-    last_ping_ms: int | None
-    last_check: str | None
+    last_ping_ms: float | None
+    last_check: int | None
 
 
 class BackendDeviceTableResponse(BaseModel):
     devices: list[DeviceItem]
 
 
+# TODO добавить поле, когда последний раз отвечали корректно.
+#  Сейчас есть только то, когда опрашивали. Может быть время downtime?
 class DeviceItemContext(BaseModel):
     uid: str
     ip: str
     uptime_sec: int | None
-    last_ping_ms: int | None
-    last_check: str | None
+    last_ping_ms: float | None
+    last_check: int | None
 
     def is_online(self) -> bool:
         return self.uptime_sec is not None and self.uptime_sec > 0
+
+    @computed_field
+    def last_ping_ms_str(self) -> str:
+        if self.last_ping_ms is not None:
+            return f"{round(self.last_ping_ms, 2):.2f}"
+        return ""
+
+    @computed_field
+    def last_check_str(self) -> str:
+        if self.last_check:
+            return datetime.fromtimestamp(self.last_check).strftime("%Y-%m-%d %H:%M:%S")
+        return ""
 
     @computed_field
     def uptime(self) -> "str":

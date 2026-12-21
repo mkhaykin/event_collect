@@ -17,9 +17,29 @@
             <tr>
                 <td class="py-2.5 font-medium text-white">{{ dev.uid }}</td>
                 <td class="py-2.5 text-slate-400">{{ dev.ip }}</td>
-                <td class="py-2.5 text-slate-300">{{ dev.last_ping_ms }}</td>
+                <td class="py-2.5 text-slate-300">{{ dev.last_ping_ms_str }}</td>
                 <td class="py-2.5 text-slate-400">{{ dev.uptime }}</td>
-                <td class="py-2.5 text-slate-500 font-mono text-xs">{{ dev.last_check }}</td>
+                <td class="py-2.5 text-slate-500 font-mono text-xs"
+                      title="UTC: {{ dev.last_check_str }}"
+                      x-data
+                      x-init="
+                        let raw = '{{ dev.last_check_str }}'.trim().replace(' ', 'T');
+                        if (!raw.endsWith('Z') && !raw.includes('+')) raw += 'Z';
+                        const d = new Date(raw);
+                        if (!isNaN(d)) {
+                          $el.textContent = d.toLocaleString('ru-RU', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            second: '2-digit'
+                          }).replace(',', '');
+                        }
+                      "
+                >
+                    {{ dev.last_check_str }}
+                </td>
                 <td class="py-2.5 text-right">
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-{{ dev.status_color }}-500/10 text-{{ dev.status_color }}-400 border border-{{ dev.status_color }}-500/20">
                         {{ dev.status }}

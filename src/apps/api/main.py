@@ -1,10 +1,18 @@
 # apps/api/main.py
-from litestar import Litestar, Response, get
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
+from clickhouse_connect.driver import AsyncClient
+from litestar import Litestar, Request, Response, get
+from litestar.datastructures import State
+from litestar.di import Provide
 from litestar.status_codes import HTTP_204_NO_CONTENT
+from litestar.types import Logger
 
 from apps.api.controllers.health import HealthController
 from apps.api.controllers.metrics import MetricsApiController
 from libs.logging_config import logging_config
+from libs.store import get_client
 
 
 @get("/")
@@ -21,6 +29,29 @@ async def disable_favicon() -> Response:
     )
 
 
+class AppState(State):
+    ch_client: AsyncClient
+
+
+def provide_ch_client(state: AppState) -> AsyncClient:
+    return state.ch_client
+
+
+def provide_logger(request: Request) -> Logger:
+    return request.logger
+
+
+@asynccontextmanager
+async def lifespan(app: Litestar) -> AsyncGenerator[None, None]:
+    # Инициализируем пул/клиент один раз при старте
+    client = await get_client()
+    app.state.ch_client = client
+    try:
+        yield
+    finally:
+        await client.close()
+
+
 def create_app() -> Litestar:
 
     return Litestar(
@@ -31,4 +62,10 @@ def create_app() -> Litestar:
             async_hello_world,
             disable_favicon,
         ],
+        lifespan=[lifespan],
+        state=AppState(),
+        dependencies={
+            "ch_client": Provide(provide_ch_client, sync_to_thread=False),
+            "logger": Provide(provide_logger, sync_to_thread=False),
+        },
     )

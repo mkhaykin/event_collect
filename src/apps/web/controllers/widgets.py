@@ -123,7 +123,9 @@ class WebUiWidgetsController(Controller):
                     uid=device.uid,
                     ip=device.ip,
                     uptime_sec=device.uptime_sec,
-                    last_ping_ms=device.last_ping_ms,
+                    last_ping_ms=device.last_ping_ms
+                    if (device.last_ping_ms and device.last_ping_ms > 0.0)
+                    else None,
                     last_check=device.last_check,
                 )
                 for device in dto.devices
