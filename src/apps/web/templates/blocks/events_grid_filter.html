@@ -170,8 +170,9 @@
         <div class="flex-1 min-w-[220px] relative">
             <input type="text"
                    name="q"
-                   x-model.debounce.400ms="searchQuery"
-                   @input="triggerFilter()"
+                   x-model="searchQuery"
+                   @input.debounce.600ms="triggerFilter()"
+                   @keydown.enter.prevent="triggerFilter()"
                    placeholder="Поиск по тексту сообщения (message)..."
                    class="w-full bg-[#0f172a] border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
             <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
