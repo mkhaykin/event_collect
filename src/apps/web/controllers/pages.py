@@ -22,7 +22,7 @@ class WebHtmxPagesController(Controller):
 
     @get("/events")
     async def htmx_events_content(self) -> Template:
-        return Template(template_name="pages/overview_empty.html", context={"title": "События"})
+        return Template(template_name="pages/events_content.html", context={"title": "События"})
 
     @get("/reports")
     async def htmx_reports_content(self) -> Template:

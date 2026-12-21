@@ -1,0 +1,35 @@
+<!-- src/apps/web/templates/pages/events_content.html -->
+{% import "blocks/macros.html" as macros %}
+
+{% set widget_trigger = "load[document.getElementById('global-filters') && document.getElementById('global-filters').checkValidity()], eventsFilterChanged, globalFilterChanged from:body" %}
+{% set widget_include = "#global-filters, #events-filter-form" %}
+
+<h2 id="main-page-title" hx-swap-oob="true" class="text-lg font-semibold text-slate-100">
+    {{ title }}
+</h2>
+
+<div id="global-time-machine" hx-swap-oob="true">
+    {% include "blocks/time_machine.html" %}
+</div>
+
+<div class="bg-[#1e293b] border border-slate-700 rounded-xl flex flex-col flex-1 min-h-0 overflow-hidden">
+    <div id="events-filter"
+         hx-get="/components/events-filter"
+         hx-trigger="load"
+         hx-swap="outerHTML"
+    >
+        {{ macros.spinner("Загрузка событий") }}
+    </div>
+
+    <!-- Слот для грида -->
+    <div id="events-grid-container"
+         hx-get="/components/events-grid"
+         hx-trigger="{{ widget_trigger }}"
+         hx-include="{{ widget_include }}"
+    >
+        {{ macros.spinner("Загрузка событий") }}
+    </div>
+
+    <!-- Слот для модального окна -->
+    <div id="event-detail-slot"></div>
+</div>

@@ -1,0 +1,134 @@
+<!-- templates/blocks/events_grid_detail.html -->
+<div x-data="{ activeTab: 'event_data', copied: false }"
+     @keydown.escape.window="$el.remove()"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+
+    <!-- Карточка модального окна -->
+    <div @click.outside="$el.parentElement.remove()"
+         class="bg-[#1e293b] border border-slate-600 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+
+        <!-- Шапка модалки -->
+        <div class="px-6 py-4 bg-[#0f172a] border-b border-slate-700 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase bg-{{ event.level_color }}-500/10 text-{{ event.level_color }}-400 border border-{{ event.level_color }}-500/20">
+                    {{ event.level_label }}
+                </span>
+                <h3 class="text-base font-bold text-slate-100">
+                    Событие <span class="font-mono text-sky-400">#{{ event.event_id }}</span>
+                </h3>
+                <span class="text-xs text-slate-500 font-mono">(Record ID: {{ event.event_record_id }})</span>
+            </div>
+
+            <button type="button" @click="$el.closest('.fixed').remove()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Тело модалки (прокручиваемое) -->
+        <div class="p-6 overflow-y-auto space-y-5 text-xs">
+
+            <!-- Сетка системных метаданных -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-4">
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Компьютер (computer)</span>
+                    <span class="font-mono text-slate-200 font-medium">{{ event.computer }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Журнал (channel)</span>
+                    <span class="text-slate-200 font-medium">{{ event.channel }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Источник (provider.name)</span>
+                    <span class="text-slate-200 font-medium break-all">{{ event.provider_name }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Создано (time_created)</span>
+                    <span class="font-mono text-slate-200">{{ event.time_created }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Собрано (collected_at)</span>
+                    <span class="font-mono text-slate-400">{{ event.collected_at }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Пользователь (security.user_id)</span>
+                    <span class="font-mono text-slate-300 break-all">{{ event.user_id or '—' }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Процесс / Поток (PID / TID)</span>
+                    <span class="font-mono text-slate-300">{{ event.process_id }} / {{ event.thread_id }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Task / Opcode / Version</span>
+                    <span class="font-mono text-slate-300">{{ event.task }} / {{ event.opcode }} / v{{ event.version }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Коллектор (meta.collector_host)</span>
+                    <span class="font-mono text-slate-400">{{ event.collector_host }} ({{ event.script_version }})</span>
+                </div>
+            </div>
+
+            <!-- Основное сообщение (message) -->
+            <div>
+                <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] mb-2">Описание события (Message)</h4>
+                <div class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 text-slate-200 leading-relaxed whitespace-pre-wrap font-sans text-xs max-h-48 overflow-y-auto">{{ event.message or 'Текст сообщения отсутствует' }}</div>
+            </div>
+
+            <!-- Вкладки сырых данных -->
+            <div>
+                <div class="flex items-center justify-between border-b border-slate-700 mb-3">
+                    <div class="flex space-x-4 text-xs font-medium">
+                        <button type="button" @click="activeTab = 'event_data'"
+                                :class="activeTab === 'event_data' ? 'border-b-2 border-sky-500 text-sky-400' : 'text-slate-400 hover:text-slate-200'"
+                                class="pb-2 px-1 transition focus:outline-none">
+                            Event Data
+                        </button>
+                        <button type="button" @click="activeTab = 'user_data'"
+                                :class="activeTab === 'user_data' ? 'border-b-2 border-sky-500 text-sky-400' : 'text-slate-400 hover:text-slate-200'"
+                                class="pb-2 px-1 transition focus:outline-none">
+                            User Data
+                        </button>
+                        <button type="button" @click="activeTab = 'raw_meta'"
+                                :class="activeTab === 'raw_meta' ? 'border-b-2 border-sky-500 text-sky-400' : 'text-slate-400 hover:text-slate-200'"
+                                class="pb-2 px-1 transition focus:outline-none">
+                            Binary &amp; Correlation
+                        </button>
+                    </div>
+
+                    <!-- Кнопка копирования -->
+                    <button type="button"
+                            @click="navigator.clipboard.writeText($refs.rawContainer.innerText); copied = true; setTimeout(() => copied = false, 1500)"
+                            class="text-[11px] text-slate-400 hover:text-sky-400 pb-1.5 transition">
+                        <span x-text="copied ? 'Скопировано!' : 'Копировать содержимое'"></span>
+                    </button>
+                </div>
+
+                <!-- Контент табов -->
+                <div x-ref="rawContainer" class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 font-mono text-[11px] text-slate-300 overflow-x-auto max-h-52 overflow-y-auto">
+                    <pre x-show="activeTab === 'event_data'" class="whitespace-pre-wrap">{{ event.event_data or '{}' }}</pre>
+                    <pre x-show="activeTab === 'user_data'" class="whitespace-pre-wrap">{{ event.user_data or '{}' }}</pre>
+                    <div x-show="activeTab === 'raw_meta'" class="space-y-2">
+                        <div><span class="text-slate-500">provider.guid:</span> {{ event.provider_guid or '—' }}</div>
+                        <div><span class="text-slate-500">keywords:</span> {{ event.keywords or '—' }}</div>
+                        <div><span class="text-slate-500">correlation.activity_id:</span> {{ event.activity_id or '—' }}</div>
+                        <div><span class="text-slate-500">correlation.related_activity_id:</span> {{ event.related_activity_id or '—' }}</div>
+                        <div class="pt-2 border-t border-slate-800">
+                            <span class="text-slate-500 block mb-1">binary_data:</span>
+                            <pre class="whitespace-pre-wrap text-slate-400">{{ event.binary_data or 'Нет бинарных данных' }}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Подвал модалки -->
+        <div class="px-6 py-3 bg-[#0f172a] border-t border-slate-700 flex justify-end flex-shrink-0">
+            <button type="button" @click="$el.closest('.fixed').remove()"
+                    class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-medium transition">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>

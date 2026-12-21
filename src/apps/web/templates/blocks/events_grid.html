@@ -1,0 +1,93 @@
+<!-- templates/blocks/events_grid.html -->
+<!-- Скроллируемая таблица -->
+<div class="flex-1 overflow-auto">
+    <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-[#1e293b] border-b border-slate-700 z-10 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <tr>
+            <th class="py-3 px-4 w-44">Время (UTC)</th>
+            <th class="py-3 px-3 w-24">Уровень</th>
+            <th class="py-3 px-3 w-40">Компьютер</th>
+            <th class="py-3 px-3 w-28">Журнал</th>
+            <th class="py-3 px-3 w-24">Event ID</th>
+            <th class="py-3 px-3 w-44">Источник</th>
+            <th class="py-3 px-3">Сообщение</th>
+            <th class="py-3 px-4 w-24 text-right">Действие</th>
+        </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/80 text-xs">
+        {% for ev in events %}
+        <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">{{ ev.time_created }}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-{{ ev.level_color }}-500/10 text-{{ ev.level_color }}-400 border border-{{ ev.level_color }}-500/20">
+                        {{ ev.level_label }}
+                    </span>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">{{ ev.computer }}</td>
+            <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">{{ ev.channel }}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-sky-400 whitespace-nowrap">{{ ev.event_id }}</td>
+            <td class="py-2.5 px-3 text-slate-400 truncate max-w-[180px]" title="{{ ev.provider_name }}">{{
+                ev.provider_name }}
+            </td>
+            <td class="py-2.5 px-3 text-slate-300 truncate max-w-md" title="{{ ev.message }}">{{ ev.message }}</td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                <button type="button"
+                        hx-get="/components/event-detail/{{ ev.event_record_id }}?computer={{ ev.computer }}"
+                        hx-target="#event-detail-slot"
+                        hx-swap="innerHTML"
+                        class="bg-slate-800 hover:bg-sky-600 text-slate-300 hover:text-white border border-slate-600 hover:border-sky-500 px-2.5 py-1 rounded text-[11px] font-medium transition">
+                    Просмотр
+                </button>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8" class="py-12 text-center text-slate-500 text-sm">
+                События по заданным фильтрам не найдены
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Нижняя панель пагинации -->
+<div class="bg-[#0f172a]/60 border-t border-slate-700 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400 flex-shrink-0">
+    <div>
+        {% if total_count > 0 %}
+        Показано <span class="text-slate-200 font-medium">{{ offset + 1 }}–{{ offset + events|length }}</span> из
+        <span class="text-slate-200 font-medium">{{ total_count }}</span> записей
+        {% else %}
+        Записей нет
+        {% endif %}
+    </div>
+
+    <div class="flex items-center space-x-1.5">
+        <button type="button"
+                {% if page
+        <= 1 %}disabled{% endif %}
+        hx-get="/components/events-grid?page={{ page - 1 }}"
+        hx-target="#events-grid-container"
+        hx-swap="innerHTML"
+        hx-include="#global-filters, #events-filter-form"
+        class="px-2.5 py-1 rounded bg-[#1e293b] border border-slate-700 hover:border-slate-500 disabled:opacity-40
+        disabled:cursor-not-allowed text-slate-300 transition">
+        &larr; Назад
+        </button>
+
+        <span class="px-3 py-1 font-mono text-slate-200">
+            Стр. {{ page }} из {{ total_pages }}
+        </span>
+
+        <button type="button"
+                {% if page>= total_pages %}disabled{% endif %}
+            hx-get="/components/events-grid?page={{ page + 1 }}"
+            hx-target="#events-grid-container"
+            hx-swap="innerHTML"
+            hx-include="#global-filters, #events-filter-form"
+            class="px-2.5 py-1 rounded bg-[#1e293b] border border-slate-700 hover:border-slate-500
+            disabled:opacity-40 disabled:cursor-not-allowed text-slate-300 transition">
+            Вперед &rarr;
+        </button>
+    </div>
+</div>

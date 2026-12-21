@@ -1,0 +1,210 @@
+<!-- templates/blocks/events_grid_filter.html -->
+<form id="events-filter-form"
+      x-data="{
+          openDropdown: null,
+          searchQuery: '',
+          eventIdInput: '',
+          selectedLevels: [],
+          selectedChannels: [],
+          selectedComputers: [],
+          selectedEventIds: [],
+
+          toggleItem(list, item) {
+              const idx = list.findIndex(i => i.value === item.value);
+              if (idx > -1) list.splice(idx, 1);
+              else list.push(item);
+              this.triggerFilter();
+          },
+          isSelected(list, val) {
+              return list.some(i => i.value === val);
+          },
+          addEventId() {
+              const clean = this.eventIdInput.trim();
+              if (clean && !this.selectedEventIds.includes(clean)) {
+                  this.selectedEventIds.push(clean);
+                  this.eventIdInput = '';
+                  this.triggerFilter();
+              }
+          },
+          removeEventId(val) {
+              this.selectedEventIds = this.selectedEventIds.filter(i => i !== val);
+              this.triggerFilter();
+          },
+          resetAll() {
+              this.searchQuery = '';
+              this.selectedLevels = [];
+              this.selectedChannels = [];
+              this.selectedComputers = [];
+              this.selectedEventIds = [];
+              this.triggerFilter();
+          },
+          triggerFilter() {
+              this.$nextTick(() => {
+                  htmx.trigger('#events-grid-container', 'eventsFilterChanged');
+              });
+          }
+      }"
+      @click.outside="openDropdown = null"
+      class="bg-[#1e293b] border border-slate-700 rounded-xl p-4 mb-4 flex-shrink-0">
+
+    <!-- Скрытые инпуты для HTMX (передают выбранные значения на бэкенд) -->
+    <template x-for="lvl in selectedLevels" :key="'l-' + lvl.value">
+        <input type="hidden" name="level" :value="lvl.value">
+    </template>
+    <template x-for="ch in selectedChannels" :key="'c-' + ch.value">
+        <input type="hidden" name="channel" :value="ch.value">
+    </template>
+    <template x-for="comp in selectedComputers" :key="'h-' + comp.value">
+        <input type="hidden" name="computer" :value="comp.value">
+    </template>
+    <template x-for="eid in selectedEventIds" :key="'e-' + eid">
+        <input type="hidden" name="event_id" :value="eid">
+    </template>
+
+    <!-- ВЕРХНИЙ РЯД: Выпадающие списки из Jinja2-контекста + Поиск -->
+    <div class="flex flex-wrap items-center gap-3">
+
+        <!-- Дропдаун: Уровень (filter_options.levels) -->
+        <div class="relative">
+            <button type="button"
+                    @click="openDropdown = openDropdown === 'level' ? null : 'level'"
+                    class="flex items-center space-x-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+                <span>Уровень</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openDropdown === 'level'" x-transition
+                 class="absolute left-0 mt-1.5 w-44 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
+                {% for item in levels %}
+                <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
+                    <input type="checkbox"
+                           :checked="isSelected(selectedLevels, '{{ item.value }}')"
+                           @change="toggleItem(selectedLevels, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
+                    <span>{{ item.label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Дропдаун: Журнал (filter_options.channels) -->
+        <div class="relative">
+            <button type="button"
+                    @click="openDropdown = openDropdown === 'channel' ? null : 'channel'"
+                    class="flex items-center space-x-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+                <span>Журнал</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openDropdown === 'channel'" x-transition
+                 class="absolute left-0 mt-1.5 w-48 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
+                {% for item in channels %}
+                <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
+                    <input type="checkbox"
+                           :checked="isSelected(selectedChannels, '{{ item.value }}')"
+                           @change="toggleItem(selectedChannels, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
+                    <span>{{ item.label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Дропдаун: Компьютер (computers) -->
+        <div class="relative">
+            <button type="button"
+                    @click="openDropdown = openDropdown === 'computer' ? null : 'computer'"
+                    class="flex items-center space-x-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+                <span>Компьютер</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openDropdown === 'computer'" x-transition
+                 class="absolute left-0 mt-1.5 w-52 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1 max-h-60 overflow-y-auto">
+                {% for item in computers %}
+                <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200 font-mono">
+                    <input type="checkbox"
+                           :checked="isSelected(selectedComputers, '{{ item.value }}')"
+                           @change="toggleItem(selectedComputers, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
+                    <span class="truncate">{{ item.label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Дропдаун: Event ID -->
+        <div class="relative">
+            <button type="button"
+                    @click="openDropdown = openDropdown === 'event_id' ? null : 'event_id'"
+                    class="flex items-center space-x-2 bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-medium px-3 py-2 rounded-lg transition">
+                <span>Event ID</span>
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </button>
+            <div x-show="openDropdown === 'event_id'" x-transition
+                 class="absolute left-0 mt-1.5 w-56 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-3">
+                <div class="flex space-x-1.5">
+                    <input type="text" x-model="eventIdInput" @keydown.enter.prevent="addEventId()" placeholder="Напр. 4625"
+                           class="w-full bg-[#0f172a] border border-slate-700 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-sky-500 font-mono">
+                    <button type="button" @click="addEventId()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-2.5 py-1 rounded font-medium">+</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Полнотекстовый поиск по message -->
+        <div class="flex-1 min-w-[220px] relative">
+            <input type="text" name="q" x-model.debounce.400ms="searchQuery" @input="triggerFilter()"
+                   placeholder="Поиск по тексту сообщения (message)..."
+                   class="w-full bg-[#0f172a] border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- НИЖНИЙ РЯД: Активные чипсы (в стиле LeetCode, выводят label от бэкенда) -->
+    <div x-show="selectedLevels.length || selectedChannels.length || selectedComputers.length || selectedEventIds.length || searchQuery"
+         class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-700/60">
+
+        <template x-for="lvl in selectedLevels" :key="'pill-l-' + lvl.value">
+            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                <span class="text-slate-400">Уровень:</span>
+                <span class="font-medium text-sky-400" x-text="lvl.label"></span>
+                <button type="button" @click="toggleItem(selectedLevels, lvl)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+            </span>
+        </template>
+
+        <template x-for="ch in selectedChannels" :key="'pill-c-' + ch.value">
+            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                <span class="text-slate-400">Журнал:</span>
+                <span class="font-medium text-sky-400" x-text="ch.label"></span>
+                <button type="button" @click="toggleItem(selectedChannels, ch)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+            </span>
+        </template>
+
+        <template x-for="comp in selectedComputers" :key="'pill-h-' + comp.value">
+            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                <span class="text-slate-400">Хост:</span>
+                <span class="font-mono font-medium text-sky-400" x-text="comp.label"></span>
+                <button type="button" @click="toggleItem(selectedComputers, comp)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+            </span>
+        </template>
+
+        <template x-for="eid in selectedEventIds" :key="'pill-e-' + eid">
+            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                <span class="text-slate-400">Event ID:</span>
+                <span class="font-mono font-medium text-sky-400" x-text="eid"></span>
+                <button type="button" @click="removeEventId(eid)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+            </span>
+        </template>
+
+        <button type="button" @click="resetAll()" class="text-xs text-slate-400 hover:text-rose-400 ml-auto transition">
+            Сбросить все
+        </button>
+    </div>
+</form>
