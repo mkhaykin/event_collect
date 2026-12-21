@@ -169,39 +169,41 @@
 
     <!-- НИЖНИЙ РЯД: Активные чипсы (в стиле LeetCode, выводят label от бэкенда) -->
     <div x-show="selectedLevels.length || selectedChannels.length || selectedComputers.length || selectedEventIds.length || searchQuery"
-         class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-700/60">
+         class="flex items-start justify-between gap-3 mt-3 pt-3 border-t border-slate-700/60">
 
-        <template x-for="lvl in selectedLevels" :key="'pill-l-' + lvl.value">
-            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
-                <span class="text-slate-400">Уровень:</span>
-                <span class="font-medium text-sky-400" x-text="lvl.label"></span>
-                <button type="button" @click="toggleItem(selectedLevels, lvl)" class="text-slate-400 hover:text-white ml-1">&times;</button>
-            </span>
-        </template>
+        <div class="flex flex-wrap items-center gap-2 max-h-20 overflow-y-auto pr-1 flex-1">
+            <template x-for="lvl in selectedLevels" :key="'pill-l-' + lvl.value">
+                <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                    <span class="text-slate-400">Уровень:</span>
+                    <span class="font-medium text-sky-400" x-text="lvl.label"></span>
+                    <button type="button" @click="toggleItem(selectedLevels, lvl)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                </span>
+            </template>
 
-        <template x-for="ch in selectedChannels" :key="'pill-c-' + ch.value">
-            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
-                <span class="text-slate-400">Журнал:</span>
-                <span class="font-medium text-sky-400" x-text="ch.label"></span>
-                <button type="button" @click="toggleItem(selectedChannels, ch)" class="text-slate-400 hover:text-white ml-1">&times;</button>
-            </span>
-        </template>
+            <template x-for="ch in selectedChannels" :key="'pill-c-' + ch.value">
+                <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                    <span class="text-slate-400">Журнал:</span>
+                    <span class="font-medium text-sky-400" x-text="ch.label"></span>
+                    <button type="button" @click="toggleItem(selectedChannels, ch)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                </span>
+            </template>
 
-        <template x-for="comp in selectedComputers" :key="'pill-h-' + comp.value">
-            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
-                <span class="text-slate-400">Хост:</span>
-                <span class="font-mono font-medium text-sky-400" x-text="comp.label"></span>
-                <button type="button" @click="toggleItem(selectedComputers, comp)" class="text-slate-400 hover:text-white ml-1">&times;</button>
-            </span>
-        </template>
+            <template x-for="comp in selectedComputers" :key="'pill-h-' + comp.value">
+                <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                    <span class="text-slate-400">Хост:</span>
+                    <span class="font-mono font-medium text-sky-400" x-text="comp.label"></span>
+                    <button type="button" @click="toggleItem(selectedComputers, comp)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                </span>
+            </template>
 
-        <template x-for="eid in selectedEventIds" :key="'pill-e-' + eid">
-            <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
-                <span class="text-slate-400">Event ID:</span>
-                <span class="font-mono font-medium text-sky-400" x-text="eid"></span>
-                <button type="button" @click="removeEventId(eid)" class="text-slate-400 hover:text-white ml-1">&times;</button>
-            </span>
-        </template>
+            <template x-for="eid in selectedEventIds" :key="'pill-e-' + eid">
+                <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
+                    <span class="text-slate-400">Event ID:</span>
+                    <span class="font-mono font-medium text-sky-400" x-text="eid"></span>
+                    <button type="button" @click="removeEventId(eid)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                </span>
+            </template>
+        </div>
 
         <button type="button" @click="resetAll()" class="text-xs text-slate-400 hover:text-rose-400 ml-auto transition">
             Сбросить все

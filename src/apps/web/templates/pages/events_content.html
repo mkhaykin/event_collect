@@ -12,7 +12,7 @@
     {% include "blocks/time_machine.html" %}
 </div>
 
-<div class="bg-[#1e293b] border border-slate-700 rounded-xl flex flex-col flex-1 min-h-0 overflow-hidden">
+<div class="flex flex-col h-full min-h-0">
     <div id="events-filter"
          hx-get="/components/events-filter"
          hx-trigger="load"
@@ -22,14 +22,18 @@
     </div>
 
     <!-- Слот для грида -->
-    <div id="events-grid-container"
-         hx-get="/components/events-grid"
-         hx-trigger="{{ widget_trigger }}"
-         hx-include="{{ widget_include }}"
-    >
-        {{ macros.spinner("Загрузка событий") }}
-    </div>
+    <div class="bg-[#1e293b] border border-slate-700 rounded-xl flex flex-col flex-1 min-h-0 overflow-hidden">
 
-    <!-- Слот для модального окна -->
-    <div id="event-detail-slot"></div>
+        <div id="events-grid-container"
+             class="flex flex-col flex-1 min-h-0"
+             hx-get="/components/events-grid"
+             hx-trigger="{{ widget_trigger }}"
+             hx-include="{{ widget_include }}"
+        >
+            {{ macros.spinner("Загрузка событий") }}
+        </div>
+
+        <!-- Слот для модального окна -->
+        <div id="event-detail-slot"></div>
+    </div>
 </div>
