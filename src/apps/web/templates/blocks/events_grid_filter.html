@@ -74,7 +74,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            <div x-show="openDropdown === 'level'" x-transition
+            <div x-show="openDropdown === 'level'"
+                 x-transition
                  class="absolute left-0 mt-1.5 w-44 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
                 {% for item in levels %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
@@ -98,7 +99,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            <div x-show="openDropdown === 'channel'" x-transition
+            <div x-show="openDropdown === 'channel'"
+                 x-transition
                  class="absolute left-0 mt-1.5 w-48 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
                 {% for item in channels %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
@@ -122,7 +124,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                 </svg>
             </button>
-            <div x-show="openDropdown === 'computer'" x-transition
+            <div x-show="openDropdown === 'computer'"
+                 x-transition
                  class="absolute left-0 mt-1.5 w-52 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1 max-h-60 overflow-y-auto">
                 {% for item in computers %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200 font-mono">
@@ -149,16 +152,26 @@
             <div x-show="openDropdown === 'event_id'" x-transition
                  class="absolute left-0 mt-1.5 w-56 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-3">
                 <div class="flex space-x-1.5">
-                    <input type="text" x-model="eventIdInput" @keydown.enter.prevent="addEventId()" placeholder="Напр. 4625"
+                    <input type="text"
+                           x-model="eventIdInput"
+                           @keydown.enter.prevent="addEventId()"
+                           placeholder="Напр. 4625"
                            class="w-full bg-[#0f172a] border border-slate-700 rounded px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-sky-500 font-mono">
-                    <button type="button" @click="addEventId()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-2.5 py-1 rounded font-medium">+</button>
+                    <button type="button"
+                            @click="addEventId()"
+                            class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-2.5 py-1 rounded font-medium">
+                        +
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Полнотекстовый поиск по message -->
         <div class="flex-1 min-w-[220px] relative">
-            <input type="text" name="q" x-model.debounce.400ms="searchQuery" @input="triggerFilter()"
+            <input type="text"
+                   name="q"
+                   x-model.debounce.400ms="searchQuery"
+                   @input="triggerFilter()"
                    placeholder="Поиск по тексту сообщения (message)..."
                    class="w-full bg-[#0f172a] border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
             <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,16 +188,30 @@
             <template x-for="lvl in selectedLevels" :key="'pill-l-' + lvl.value">
                 <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
                     <span class="text-slate-400">Уровень:</span>
-                    <span class="font-medium text-sky-400" x-text="lvl.label"></span>
-                    <button type="button" @click="toggleItem(selectedLevels, lvl)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                    <span class="font-medium text-sky-400"
+                          x-text="lvl.label">
+                    </span>
+                    <button type="button"
+                            @click="toggleItem(selectedLevels, lvl)"
+                            class="text-slate-400 hover:text-white ml-1"
+                    >
+                        &times;
+                    </button>
                 </span>
             </template>
 
             <template x-for="ch in selectedChannels" :key="'pill-c-' + ch.value">
                 <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
                     <span class="text-slate-400">Журнал:</span>
-                    <span class="font-medium text-sky-400" x-text="ch.label"></span>
-                    <button type="button" @click="toggleItem(selectedChannels, ch)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                    <span class="font-medium text-sky-400"
+                          x-text="ch.label">
+                    </span>
+                    <button type="button"
+                            @click="toggleItem(selectedChannels, ch)"
+                            class="text-slate-400 hover:text-white ml-1"
+                    >
+                        &times;
+                    </button>
                 </span>
             </template>
 
@@ -192,7 +219,12 @@
                 <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
                     <span class="text-slate-400">Хост:</span>
                     <span class="font-mono font-medium text-sky-400" x-text="comp.label"></span>
-                    <button type="button" @click="toggleItem(selectedComputers, comp)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                    <button type="button"
+                            @click="toggleItem(selectedComputers, comp)"
+                            class="text-slate-400 hover:text-white ml-1"
+                    >
+                        &times;
+                    </button>
                 </span>
             </template>
 
@@ -200,12 +232,20 @@
                 <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full">
                     <span class="text-slate-400">Event ID:</span>
                     <span class="font-mono font-medium text-sky-400" x-text="eid"></span>
-                    <button type="button" @click="removeEventId(eid)" class="text-slate-400 hover:text-white ml-1">&times;</button>
+                    <button type="button"
+                            @click="removeEventId(eid)"
+                            class="text-slate-400 hover:text-white ml-1"
+                    >
+                        &times;
+                    </button>
                 </span>
             </template>
         </div>
 
-        <button type="button" @click="resetAll()" class="text-xs text-slate-400 hover:text-rose-400 ml-auto transition">
+        <button type="button"
+                @click="resetAll()"
+                class="text-xs text-slate-400 hover:text-rose-400 ml-auto transition"
+        >
             Сбросить все
         </button>
     </div>
