@@ -2,7 +2,8 @@
 <form id="events-filter-form"
       x-data="{
           openDropdown: null,
-          searchQuery: '',
+          searchQuery: '',  // это текст фильтра
+          appliedSearch: '', // а это примененный фильтр
           eventIdInput: '',
           selectedLevels: [],
           selectedChannels: [],
@@ -32,6 +33,7 @@
           },
           resetAll() {
               this.searchQuery = '';
+              this.appliedSearch = '';
               this.selectedLevels = [];
               this.selectedChannels = [];
               this.selectedComputers = [];
@@ -39,6 +41,7 @@
               this.triggerFilter();
           },
           triggerFilter() {
+              this.appliedSearch = this.searchQuery.trim();
               this.$nextTick(() => {
                   htmx.trigger('#events-grid-container', 'eventsFilterChanged');
               });
@@ -241,6 +244,21 @@
                     </button>
                 </span>
             </template>
+
+            <!-- Чипс для текстового поиска по message -->
+            <template x-if="appliedSearch.length > 0">
+                <span class="inline-flex items-center space-x-1.5 bg-slate-800 border border-slate-600 text-slate-200 text-[11px] px-2.5 py-1 rounded-full max-w-xs">
+                    <span class="text-slate-400 flex-shrink-0">Поиск:</span>
+                    <span class="font-medium text-emerald-400 truncate" x-text="'«' + appliedSearch + '»'"></span>
+                    <button type="button"
+                            @click="searchQuery = ''; appliedSearch = ''; triggerFilter()"
+                            class="text-slate-400 hover:text-white ml-1 flex-shrink-0"
+                    >
+                        &times;
+                    </button>
+                </span>
+            </template>
+
         </div>
 
         <button type="button"
