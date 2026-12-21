@@ -9,3 +9,5 @@ class BackendResponseQualityResponse(BaseModel):
 class ResponseQualityWidgetContext(BaseModel):
     avg_ping_ms: str
     drop_pct: str
+
+    # TODO лучше сюда добавить computed_field

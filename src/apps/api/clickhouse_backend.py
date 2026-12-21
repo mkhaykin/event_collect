@@ -62,6 +62,8 @@ class EventsCategoriesItem:
 
 @dataclass(frozen=True, slots=True)
 class EventsCategoriesResult:
+    # TODO отказаться от такого подхода.
+    #  И возвращать плоский список
     cur_from: str
     cur_to: str
     items: list[EventsCategoriesItem]
@@ -180,7 +182,7 @@ class ClickhouseBackend:
         self,
         hours_delta: int = 1,
         global_date: datetime.datetime | None = None,
-    ) -> EventsCategoriesResult | None:
+    ) -> EventsCategoriesResult | None:  # TODO в list!
         query = get_event_categories_query(hours_delta, global_date)
         try:
             rows = await self._client.query(query.stmt, query.params)
@@ -212,7 +214,7 @@ class ClickhouseBackend:
         self,
         global_date: datetime.datetime | None = None,
         limit: int = 10,
-    ) -> RecentEventsResult | None:
+    ) -> RecentEventsResult | None:  # TODO в list!
         query = get_recent_events_query(global_date, limit)
         try:
             rows = await self._client.query(query.stmt, query.params)
