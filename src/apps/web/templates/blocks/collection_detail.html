@@ -1,0 +1,94 @@
+<!-- templates/blocks/collection_detail.html -->
+<div x-data="{ copied: false }"
+     @keydown.escape.window="$el.remove()"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+
+    <div @click.outside="$el.parentElement.remove()"
+         class="bg-[#1e293b] border border-slate-600 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+
+        <!-- Шапка -->
+        <div class="px-6 py-4 bg-[#0f172a] border-b border-slate-700 flex items-center justify-between flex-shrink-0">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase bg-{{ item.status_color }}-500/10 text-{{ item.status_color }}-400 border border-{{ item.status_color }}-500/20">
+                    {{ item.status_label }}
+                </span>
+                <h3 class="text-base font-bold text-slate-100">
+                    Сессия сбора: <span class="font-mono text-sky-400">{{ item.device_uid }}</span>
+                </h3>
+            </div>
+
+            <button type="button" @click="$el.closest('.fixed').remove()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Тело -->
+        <div class="p-6 overflow-y-auto space-y-5 text-xs">
+
+            <!-- Метаданные запуска -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-4">
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Устройство (device_uid)</span>
+                    <span class="font-mono text-slate-200 font-medium">{{ item.device_uid }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">IP Адрес (device_ip)</span>
+                    <span class="font-mono text-slate-200 font-medium">{{ item.device_ip }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Длительность</span>
+                    <span class="font-mono text-sky-400 font-semibold">{{ item.duration }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Начало (started_at)</span>
+                    <span class="font-mono text-slate-300">{{ item.started_at }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Завершение (finished_at)</span>
+                    <span class="font-mono text-slate-300">{{ item.finished_at }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-500 block mb-0.5">Собрано строк / Объём</span>
+                    <span class="font-mono text-slate-200">
+                        {{ item.rows_formatted }} / {{ item.volume_formatted }}
+                        <span class="text-slate-500 text-[10px]">({{ item.collected_bytes }} B)</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Блок ошибки (выводится только если есть error_message) -->
+            {% if item.error_message %}
+            <div>
+                <h4 class="text-rose-400 font-semibold uppercase tracking-wider text-[11px] mb-2">Ошибка выполнения (error_message)</h4>
+                <div class="bg-rose-950/30 border border-rose-500/30 rounded-xl p-4 text-rose-200 font-mono text-xs whitespace-pre-wrap">{{ item.error_message }}</div>
+            </div>
+            {% endif %}
+
+            <!-- Рантайм-контекст (payload) -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-[11px]">Контекст выполнения (payload)</h4>
+                    <button type="button"
+                            @click="navigator.clipboard.writeText($refs.payloadBox.innerText); copied = true; setTimeout(() => copied = false, 1500)"
+                            class="text-[11px] text-slate-400 hover:text-sky-400 transition">
+                        <span x-text="copied ? 'Скопировано!' : 'Копировать JSON'"></span>
+                    </button>
+                </div>
+                <div x-ref="payloadBox" class="bg-[#0f172a] border border-slate-700 rounded-xl p-4 font-mono text-[11px] text-slate-300 overflow-x-auto max-h-60 overflow-y-auto">
+                    <pre class="whitespace-pre-wrap">{{ item.payload or '{}' }}</pre>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Подвал -->
+        <div class="px-6 py-3 bg-[#0f172a] border-t border-slate-700 flex justify-end flex-shrink-0">
+            <button type="button" @click="$el.closest('.fixed').remove()"
+                    class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-4 py-1.5 rounded-lg text-xs font-medium transition">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>

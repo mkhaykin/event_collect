@@ -9,6 +9,7 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 from litestar.template import TemplateConfig
 
 from apps.web.controllers.availability import WebUiAvailabilityController
+from apps.web.controllers.collection import WebUiCollectionController
 from apps.web.controllers.events import WebUiEventsController
 from apps.web.controllers.pages import WebHtmxPagesController
 from apps.web.controllers.web import WebUiController
@@ -47,6 +48,7 @@ def create_app() -> Litestar:
         route_handlers=[
             WebHtmxPagesController,
             WebUiAvailabilityController,
+            WebUiCollectionController,
             WebUiController,
             WebUiEventsController,
             WebUiWidgetsController,
