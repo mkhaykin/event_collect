@@ -11,6 +11,7 @@ from litestar.template import TemplateConfig
 from apps.web.controllers.pages import WebHtmxPagesController
 from apps.web.controllers.web import WebUiController
 from apps.web.controllers.widgets import WebUiWidgetsController
+from libs.logging_config import logging_config
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
@@ -40,6 +41,7 @@ def create_app() -> Litestar:
     )
 
     return Litestar(
+        logging_config=logging_config,
         route_handlers=[
             WebUiController,
             WebUiWidgetsController,

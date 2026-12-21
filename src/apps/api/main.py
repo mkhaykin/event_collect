@@ -4,6 +4,7 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 
 from apps.api.controllers.health import HealthController
 from apps.api.controllers.metrics import MetricsApiController
+from libs.logging_config import logging_config
 
 
 @get("/")
@@ -23,6 +24,7 @@ async def disable_favicon() -> Response:
 def create_app() -> Litestar:
 
     return Litestar(
+        logging_config=logging_config,
         route_handlers=[
             HealthController,
             MetricsApiController,
