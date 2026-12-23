@@ -4,13 +4,15 @@ services:
   db:
     image: postgres:15.1-alpine
     container_name: postgres
-    restart: on-failure
+    restart: unless-stopped
     environment:
       POSTGRES_DB: "${POSTGRES_DB}"
       POSTGRES_USER: "${POSTGRES_USER}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
     ports:
       - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
       test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER}", "-d", "${POSTGRES_DB}" ]
       interval: 5s
@@ -21,10 +23,11 @@ services:
   valkey:
     image: valkey/valkey:8.0-alpine
     container_name: valkey
-    environment:
-      - VALKEY_ARGS=--maxmemory-policy noeviction
+    restart: unless-stopped
     ports:
       - "${VALKEY_PORT}:6379"
+    volumes:
+      - valkey_data:/data
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
@@ -54,11 +57,15 @@ services:
     depends_on:
       app_prepare:
         condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
     environment:
       - VALKEY_DSN=redis://valkey:6379/0
     volumes:
       - ./storage:/storage:ro
-    restart: always
+    restart: unless-stopped
 
   device-poller:
     build:
@@ -73,7 +80,7 @@ services:
         condition: service_started
     environment:
       - VALKEY_DSN=redis://valkey:6379/0
-    restart: always
+    restart: unless-stopped
 
   collector:
     build:
@@ -83,9 +90,13 @@ services:
     depends_on:
       app_prepare:
         condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
     environment:
       - VALKEY_DSN=redis://valkey:6379/0
-    restart: always
+    restart: unless-stopped
 
   clickhouse:
     image: clickhouse/clickhouse-server:26.11
@@ -98,11 +109,9 @@ services:
       CLICKHOUSE_USER: "${CLICKHOUSE_USER}"
       CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD}"
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "${CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT}"
-#    volumes:
-#      - clickhouse_data:/var/lib/clickhouse
-#      - clickhouse_logs:/var/log/clickhouse-server
-      # Optional: Uncomment below if you want to run initial SQL scripts on startup
-      # - ./init-db.d:/docker-entrypoint-initdb.d
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
     healthcheck:
       test: [ "CMD", "clickhouse-client", "--user", "${CLICKHOUSE_USER}", "--password", "${CLICKHOUSE_PASSWORD}", "--query", "SELECT 1" ]
       interval: 3s
@@ -112,7 +121,7 @@ services:
 #      nofile:
 #        soft: 262144
 #        hard: 262144
-    restart: always
+    restart: unless-stopped
 
   api:
     build:
@@ -126,6 +135,9 @@ services:
       - LITESTAR_APP=apps.api.main:create_app
       - CLICKHOUSE_DSN=clickhouse://clickhouse:9000
       - VALKEY_DSN=redis://valkey:6379
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
     depends_on:
       app_prepare:
         condition: service_completed_successfully
@@ -135,6 +147,7 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
+    restart: unless-stopped
 
   web-ui:
     build:
@@ -148,7 +161,14 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    restart: unless-stopped
 
 networks:
   default:
     name: lan_event_collect
+
+volumes:
+  clickhouse_data:
+  clickhouse_logs:
+  pg_data:
+  valkey_data:
