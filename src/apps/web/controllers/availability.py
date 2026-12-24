@@ -1,19 +1,45 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from litestar import Controller, get
+from litestar.di import Provide
 from litestar.response import Template
+
+from apps.api.controllers.metrics import GLOBAL_PERIODS
+from apps.web.services.availability_service import (
+    AvailabilityContext,
+    AvailabilityQueryParams,
+    AvailabilityService,
+)
 
 
 class WebUiAvailabilityController(Controller):
     path = "/components"
     tags = ["Web UI HTMX Components"]
 
+    dependencies = {"service": Provide(AvailabilityService, sync_to_thread=False)}
+
     @get("/availability-grid")
     async def get_events_grid(
         self,
+        service: AvailabilityService,
         global_period: str = "1d",  # noqa: ARG002
         global_anchor_utc: datetime | None = None,  # noqa: ARG002
     ) -> Template:
+        # 1. собирает переданные параметры в dataclass (time machine + filter)
+        # 2. дергает сервис, передавая ему уже модельку параметров,
+        #   получает итоговый контекстный объект AvailabilityContext
+        hours_delta = GLOBAL_PERIODS[global_period]
+
+        global_date: datetime = datetime.now(tz=timezone.utc).replace(tzinfo=None)
+        if global_anchor_utc is not None:
+            global_date = global_anchor_utc.replace(tzinfo=None)
+
+        params = AvailabilityQueryParams(
+            hours_delta=hours_delta,
+            global_date=global_date,
+        )
+        context: AvailabilityContext = await service.get_availability(params)  # noqa: F841
+
         """Рендерит устройства."""
         grid_context = {
             "devices": [

@@ -20,6 +20,9 @@ from libs.null_logger import NullLogger
 class WidgetService:
     # TODO Клиент анемичный (будет не так!), почти полная копипаста методов.
     #  Напрашивается на переделку, но пока не до этого
+    # TODO переписать аналогично AvailabilityService
+    _backend_client: BackendClient
+
     def __init__(
         self,
         backend_client: BackendClient,
