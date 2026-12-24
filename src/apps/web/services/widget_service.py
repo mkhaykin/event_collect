@@ -1,11 +1,8 @@
-# src/apps/web/backend_client.py
+# src/apps/web/services/widget_service.py
 import logging
 from datetime import datetime
 
-import httpx
-from litestar.exceptions import ServiceUnavailableException
-from pydantic import BaseModel, ValidationError
-
+from apps.web.services.backend_client import BackendClient
 from libs.models.availability import BackendAvailabilityResponse
 from libs.models.collection_details import (
     BackendCollectionDetailsPeriodsResponse,
@@ -20,58 +17,17 @@ from libs.models.response_quality import BackendResponseQualityResponse
 from libs.null_logger import NullLogger
 
 
-class BackendMetricsClient:
-    # TODO Клиент анемичный, почти полная копипаста методов.
+class WidgetService:
+    # TODO Клиент анемичный (будет не так!), почти полная копипаста методов.
     #  Напрашивается на переделку, но пока не до этого
     def __init__(
         self,
-        base_url: str = "http://api:8000/api/v1/metrics",
+        backend_client: BackendClient,
         *,
-        timeout: int = 3,
         logger: logging.Logger | None = None,
     ) -> None:
-        self._base_url = base_url
-        self._timeout = timeout
         self._logger = logger or NullLogger(__name__)
-
-    async def _get[T: BaseModel](
-        self,
-        url: str,
-        params: dict,
-        model: type[T],
-    ) -> T:
-        async with httpx.AsyncClient(
-            base_url=self._base_url,
-            timeout=self._timeout,
-        ) as client:
-            try:
-                response = await client.get(
-                    url,
-                    params=params,
-                )
-                json_response = response.json()
-                response.raise_for_status()
-
-            except (httpx.HTTPError, httpx.TimeoutException):
-                self._logger.exception(
-                    "Ошибка запроса к бэку %s, params %s",
-                    url,
-                    str(params),
-                )
-
-                raise ServiceUnavailableException(
-                    detail="Внутренний сервис метрик временно недоступен.",
-                ) from None
-
-        try:
-            return model.model_validate(json_response)
-        except ValidationError:
-            self._logger.exception(
-                "Ошибка сборки модели %s из %s",
-                model.__class__.__name__,
-                json_response,
-            )
-            raise
+        self._backend_client = backend_client
 
     async def get_availability(
         self,
@@ -84,8 +40,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/availability",
+        return await self._backend_client.get(
+            "metrics/availability",
             params=params,
             model=BackendAvailabilityResponse,
         )
@@ -101,8 +57,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/response_quality",
+        return await self._backend_client.get(
+            "metrics/response_quality",
             params=params,
             model=BackendResponseQualityResponse,
         )
@@ -118,8 +74,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/collection_summary",
+        return await self._backend_client.get(
+            "metrics/collection_summary",
             params=params,
             model=BackendCollectionSummaryResponse,
         )
@@ -135,8 +91,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/device_table",
+        return await self._backend_client.get(
+            "metrics/device_table",
             params=params,
             model=BackendDeviceTableResponse,
         )
@@ -152,8 +108,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/recent_events",
+        return await self._backend_client.get(
+            "metrics/recent_events",
             params=params,
             model=BackendRecentEventsResponse,
         )
@@ -169,8 +125,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/events_categories",
+        return await self._backend_client.get(
+            "metrics/events_categories",
             params=params,
             model=BackendEventsCategoriesResponse,
         )
@@ -186,8 +142,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/collection_details_periods",
+        return await self._backend_client.get(
+            "metrics/collection_details_periods",
             params=params,
             model=BackendCollectionDetailsPeriodsResponse,
         )
@@ -203,8 +159,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/collection_details_sources",
+        return await self._backend_client.get(
+            "metrics/collection_details_sources",
             params=params,
             model=BackendCollectionDetailsSourcesResponse,
         )
@@ -220,8 +176,8 @@ class BackendMetricsClient:
         if date:
             params.update({"global_date": date.replace(tzinfo=None).isoformat()})
 
-        return await self._get(
-            "/collection_details_types",
+        return await self._backend_client.get(
+            "metrics/collection_details_types",
             params=params,
             model=BackendCollectionDetailsTypesResponse,
         )
