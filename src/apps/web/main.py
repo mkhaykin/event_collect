@@ -20,6 +20,7 @@ from apps.web.controllers.events import WebUiEventsController
 from apps.web.controllers.pages import WebHtmxPagesController
 from apps.web.controllers.web import WebUiController
 from apps.web.controllers.widgets import WebUiWidgetsController
+from apps.web.httpx_timeout import DEFAULT_API_TIMEOUT
 from apps.web.services.backend_client import BackendClient
 from libs.logging_config import logging_config
 
@@ -60,7 +61,7 @@ def provide_logger(request: Request) -> Logger:
 async def lifespan(app: Litestar) -> AsyncGenerator[None, None]:
     async with httpx.AsyncClient(
         base_url="http://api:8000/api/v1/",
-        timeout=3.0,
+        timeout=DEFAULT_API_TIMEOUT,
     ) as client:
         app.state.httpx_client = client
         yield

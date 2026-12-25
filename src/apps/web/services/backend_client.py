@@ -3,6 +3,7 @@ import logging
 from typing import Any
 
 import httpx
+from httpx._client import USE_CLIENT_DEFAULT, UseClientDefault
 from litestar.exceptions import ServiceUnavailableException
 from pydantic import BaseModel, ValidationError
 
@@ -26,6 +27,8 @@ class BackendClient:
         url: str,
         params: dict | BaseModel,
         model: type[T],
+        *,
+        timeout: httpx.Timeout | UseClientDefault = USE_CLIENT_DEFAULT,
     ) -> T:
         query_params: dict[str, Any]
         if isinstance(params, (BaseModel,)):
@@ -42,6 +45,7 @@ class BackendClient:
             response = await self._http_client.get(
                 url,
                 params=query_params,
+                timeout=timeout,
             )
             response.raise_for_status()
             json_response = response.json()
