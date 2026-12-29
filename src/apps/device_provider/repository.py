@@ -194,8 +194,7 @@ async def main() -> None:
     )
 
     try:
-        rep = DeviceConfigRepository(client=client)
-        print(await rep.clear_deleted_devices())
+        DeviceConfigRepository(client=client)
     finally:
         await client.aclose()
 
