@@ -23,3 +23,16 @@ class CollectionRowResult:
     finished_at: datetime
     collected_rows: int
     collected_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class CollectionDetailResult:
+    device_uid: str
+    device_ip: str
+    is_success: bool
+    error_message: str
+    started_at: datetime
+    finished_at: datetime
+    collected_rows: int
+    collected_bytes: int
+    payload: str

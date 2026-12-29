@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class CollectionItem(BaseModel):
@@ -23,3 +23,11 @@ class CollectionResponse(BaseModel):
 
 class CollectionFilterOptionsResponse(BaseModel):
     devices: list[str]
+
+
+class CollectionDetailRequestParams(BaseModel):
+    started_at: int = Field(ge=0)
+
+
+class CollectionDetailResponse(CollectionItem):
+    payload: str

@@ -7,6 +7,7 @@ from clickhouse_connect.driver.asyncclient import AsyncClient
 
 from apps.api.store.collection_dto import (
     CollectionDbFilter,
+    CollectionDetailResult,
     CollectionRowResult,
 )
 from apps.api.store.fetch import CompiledQuery, build_col_index, fetch_all
@@ -59,6 +60,20 @@ class CollectionStorage:
             _map_device_uids,
             logger=self._logger,
         )
+
+    async def get_run_detail(
+        self,
+        device_uid: str,
+        started_at_ms: int,
+    ) -> CollectionDetailResult | None:
+        query = _build_collection_detail_query(device_uid, started_at_ms)
+        rows = await fetch_all(
+            self._client,
+            query,
+            _map_collection_detail,
+            logger=self._logger,
+        )
+        return rows[0] if rows else None
 
 
 def _build_optional_filters(
@@ -184,3 +199,53 @@ def _map_device_uids(
 ) -> list[str]:
     col_idx = build_col_index(column_names)
     return [row[col_idx["device_uid"]] for row in result_rows]
+
+
+def _build_collection_detail_query(
+    device_uid: str,
+    started_at_ms: int,
+) -> CompiledQuery:
+    stmt = """
+        SELECT
+            device_uid AS device_uid,
+            toString(device_ip) AS device_ip,
+            is_success AS is_success,
+            error_message AS error_message,
+            started_at AS started_at,
+            finished_at AS finished_at,
+            collected_rows AS collected_rows,
+            collected_bytes AS collected_bytes,
+            payload AS payload
+        FROM collect_results
+        WHERE device_uid = {device_uid:String}
+          AND started_at = fromUnixTimestamp64Milli({started_at_ms:Int64})
+        LIMIT 1
+    """
+    return CompiledQuery(
+        stmt=stmt,
+        params={
+            "device_uid": device_uid,
+            "started_at_ms": started_at_ms,
+        },
+    )
+
+
+def _map_collection_detail(
+    column_names: Sequence[str],
+    result_rows: Sequence[Sequence[Any]],
+) -> list[CollectionDetailResult]:
+    col_idx = build_col_index(column_names)
+    return [
+        CollectionDetailResult(
+            device_uid=row[col_idx["device_uid"]],
+            device_ip=row[col_idx["device_ip"]],
+            is_success=bool(row[col_idx["is_success"]]),
+            error_message=row[col_idx["error_message"]],
+            started_at=row[col_idx["started_at"]],
+            finished_at=row[col_idx["finished_at"]],
+            collected_rows=int(row[col_idx["collected_rows"]]),
+            collected_bytes=int(row[col_idx["collected_bytes"]]),
+            payload=row[col_idx["payload"]],
+        )
+        for row in result_rows
+    ]

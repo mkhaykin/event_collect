@@ -1,9 +1,12 @@
 import logging
 from datetime import timedelta
 
+from litestar.exceptions import NotFoundException
+
 from apps.api.store.collection_dto import CollectionDbFilter
 from apps.api.store.collection_storage import CollectionStorage
 from libs.models.collection_api_response import (
+    CollectionDetailResponse,
     CollectionFilterOptionsResponse,
     CollectionItem,
     CollectionResponse,
@@ -73,3 +76,25 @@ class CollectionApiService:
         date_from = date_to - timedelta(hours=params.hours_delta)
         devices = await self._storage.get_device_uids(date_from, date_to)
         return CollectionFilterOptionsResponse(devices=devices)
+
+    async def get_run_detail(
+        self,
+        device_uid: str,
+        started_at_ms: int,
+    ) -> CollectionDetailResponse:
+        row = await self._storage.get_run_detail(device_uid, started_at_ms)
+        if row is None:
+            raise NotFoundException(
+                detail=f"Запуск сбора для {device_uid} не найден.",
+            )
+        return CollectionDetailResponse(
+            device_uid=row.device_uid,
+            device_ip=row.device_ip,
+            is_success=row.is_success,
+            error_message=row.error_message,
+            started_at=row.started_at,
+            finished_at=row.finished_at,
+            collected_rows=row.collected_rows,
+            collected_bytes=row.collected_bytes,
+            payload=row.payload,
+        )

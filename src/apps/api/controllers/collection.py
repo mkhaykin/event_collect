@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from apps.api.services.collection_api_service import CollectionApiService
 from apps.api.store.collection_storage import CollectionStorage
 from libs.models.collection_api_response import (
+    CollectionDetailResponse,
     CollectionFilterOptionsResponse,
     CollectionResponse,
 )
@@ -61,3 +62,16 @@ class CollectionApiController(Controller):
             global_date=global_date,
         )
         return await service.get_filter_options(params=params)
+
+    @get("/collection/{device_uid:str}")
+    async def get_collection_detail(
+        self,
+        service: CollectionApiService,
+        device_uid: str,
+        started_at: int,
+    ) -> CollectionDetailResponse:
+        """Возвращает детальную информацию о запуске сбора данных."""
+        return await service.get_run_detail(
+            device_uid=device_uid,
+            started_at_ms=started_at,
+        )

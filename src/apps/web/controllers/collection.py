@@ -7,6 +7,7 @@ from litestar.params import Parameter
 from litestar.response import Template
 
 from apps.web.services.collection_service import CollectionService
+from libs.models.collection_api_response import CollectionDetailRequestParams
 from libs.models.collection_request_params import (
     CollectionFilterRequestParams,
     CollectionRequestParams,
@@ -76,37 +77,14 @@ class WebUiCollectionController(Controller):
     @get("/collection-detail/{device_uid:str}")
     async def get_collection_grid_detail(
         self,
-        started_at: int,  # noqa: ARG002
-        device_uid: str,  # noqa: ARG002
+        service: CollectionService,
+        device_uid: str,
+        started_at: int,
     ) -> Template:
-        """Рендерит модальное окно деталей события."""
-        detail_context = {
-            "item": {
-                "device_uid": "web-srv-03",
-                "device_ip": "192.168.250.121",
-                "status_label": "Ошибка",
-                "status_color": "rose",
-                "started_at": "2026-12-21 20:55:00.005",
-                "finished_at": "2026-12-21 20:55:30.015",
-                "duration": "30.010 с",
-                "collected_rows": -1,
-                "collected_bytes": -1,
-                "rows_formatted": "—",
-                "volume_formatted": "—",
-                "error_message": "WinRMConnectionError: Timeout waiting for host "
-                "192.168.250.121:5985 response after 30s",
-                "payload": (
-                    "{\n"
-                    '  "collector": "win_events",\n'
-                    '  "channels": ["Security", "System", "Application"],\n'
-                    '  "batch_size": 10000,\n'
-                    '  "session_id": "8f14e45f-ea9c-4b2a-91c2-11092a8b4f01"\n'
-                    "}"
-                ),
-            },
-        }
-
+        """Рендерит модальное окно деталей запуска сбора данных."""
+        params = CollectionDetailRequestParams(started_at=started_at)
+        detail = await service.get_collection_detail(device_uid, params)
         return Template(
             template_name="blocks/collection_detail.html",
-            context=detail_context,
+            context={"run": detail.model_dump()},
         )
