@@ -1,8 +1,6 @@
 # src/apps/api/controllers/metrics.py
 import logging
-from collections import defaultdict
 from datetime import datetime
-from typing import Literal
 
 from litestar import Controller, get
 from litestar.di import Provide
@@ -22,20 +20,8 @@ from libs.models.events_categories import (
 )
 from libs.models.recent_events import BackendRecentEventsResponse, EventItem
 from libs.models.response_quality import BackendResponseQualityResponse
+from libs.normalize import GLOBAL_PERIODS, PERIODS_TYPE
 from libs.null_logger import NullLogger
-
-PERIODS_TYPE = Literal["1h", "1d", "1w", "1m"]
-
-# TODO месяц пока считаем не корректно. Извиняет только то, что в веб морде месяц вообще убрал ...
-GLOBAL_PERIODS: defaultdict[str, int] = defaultdict(
-    lambda: 1,
-    {
-        "1h": 1,
-        "1d": 24,
-        "1w": 24 * 7,
-        "1m": 24 * 30,
-    },
-)
 
 
 class MetricsApiController(Controller):

@@ -10,6 +10,7 @@
                 <th class="py-3 px-3 w-24">Потери</th>
                 <th class="py-3 px-3 w-32">Аптайм / Даунтайм</th>
                 <th class="py-3 px-3 w-44">Смена статуса (UTC)</th>
+                <th class="py-3 px-3 w-44">Последняя проба (UTC)</th>
                 <th class="py-3 px-3">Последняя ошибка пробы</th>
                 <th class="py-3 px-4 w-24 text-right">Действие</th>
             </tr>
@@ -19,7 +20,7 @@
             <tr class="hover:bg-slate-800/40 transition">
                 <td class="py-2.5 px-4 whitespace-nowrap">
                     <span class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-{{ dev.status_color }}-500/10 text-{{ dev.status_color }}-400 border border-{{ dev.status_color }}-500/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-{{ dev.status_color }}-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-{{ dev.status_label_color }}-400"></span>
                         <span>{{ dev.status_label }}</span>
                     </span>
                 </td>
@@ -30,10 +31,11 @@
                 <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{{ dev.ip }}</td>
                 <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{{ dev.latency }}</td>
                 <td class="py-2.5 px-3 font-mono whitespace-nowrap {{ 'text-rose-400 font-semibold' if dev.has_loss else 'text-slate-400' }}">
-                    {{ dev.packet_loss }}
+                    {{ dev.packet_loss_text }}
                 </td>
-                <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">{{ dev.duration }}</td>
-                <td class="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{{ dev.state_changed_at }}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-200 whitespace-nowrap">{{ dev.duration_text }}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{{ dev.state_changed_at_text }}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{{ dev.last_probe_at_text }}</td>
                 <td class="py-2.5 px-3 text-rose-400/90 truncate max-w-xs" title="{{ dev.error_message }}">
                     {{ dev.error_message or '—' }}
                 </td>

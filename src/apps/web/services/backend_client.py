@@ -35,6 +35,7 @@ class BackendClient:
             query_params = params.model_dump(
                 mode="json",
                 exclude_none=True,
+                exclude_defaults=True,
             )
         elif isinstance(params, dict):
             query_params = params

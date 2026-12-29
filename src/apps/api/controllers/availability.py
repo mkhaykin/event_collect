@@ -1,11 +1,32 @@
 # src/apps/api/controllers/metrics.py
-from datetime import datetime
+from typing import Annotated
 
-from litestar import Controller, get
+from litestar import Controller, Request, get
 from litestar.di import Provide
+from litestar.exceptions import ValidationException
+from litestar.params import Dependency
+from pydantic import ValidationError
 
-from apps.api.clickhouse_backend import ClickhouseBackend
-from libs.models.availability import BackendAvailabilityResponse
+from apps.api.services.available_api_service import (
+    AvailableApiService,
+)
+from apps.api.store.availability_storage import AvailabilityStorage
+from libs.models.availability_api_response import AvailabilityDevicesResponse
+from libs.models.availability_request_params import AvailabilityRequestParams
+
+
+def provide_availability_params(request: Request) -> AvailabilityRequestParams:
+    logger = request.logger
+    raw: dict[str, object] = dict(request.query_params)
+    raw["status"] = request.query_params.getall("status", [])
+    try:
+        ans = AvailabilityRequestParams.model_validate(raw)
+        logger.debug("параметры: %s", ans)
+    except ValidationError as exc:
+        logger.exception("Не могу собрать модель параметров")
+        raise ValidationException(detail=exc.errors()) from exc
+
+    return ans
 
 
 class AvailableApiController(Controller):
@@ -13,26 +34,18 @@ class AvailableApiController(Controller):
     tags = ["Backend JSON Metrics API"]
 
     dependencies = {
-        "store": Provide(ClickhouseBackend, sync_to_thread=False),
+        "service": Provide(AvailableApiService, sync_to_thread=False),
+        "storage": Provide(AvailabilityStorage, sync_to_thread=False),
+        "params": Provide(provide_availability_params, sync_to_thread=False),
     }
 
     @get("/availability")
     async def get_availability_data(
         self,
-        store: ClickhouseBackend,
-        hours_delta: int,
-        global_date: datetime,
-    ) -> BackendAvailabilityResponse:
+        service: AvailableApiService,
+        params: Annotated[AvailabilityRequestParams, Dependency(skip_validation=True)],
+    ) -> AvailabilityDevicesResponse:
         """Возвращает срез состояния пула устройств."""
-        result = await store.get_devices_availability(
-            hours_delta=hours_delta,
-            global_date=global_date,
-        )
-        if not result:
-            # TODO ... не то
-            return BackendAvailabilityResponse(online_count=0, offline_count=0)
-
-        return BackendAvailabilityResponse(
-            online_count=result.cur_online,
-            offline_count=result.cur_offline,
+        return await service.get_availability(
+            params=params,
         )

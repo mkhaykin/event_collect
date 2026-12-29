@@ -1,83 +1,70 @@
-from datetime import datetime, timezone
+import logging
+from datetime import datetime
+from typing import Annotated, Literal
 
 from litestar import Controller, get
 from litestar.di import Provide
+from litestar.params import Parameter
 from litestar.response import Template
+from pydantic import ValidationError
 
-from apps.api.controllers.metrics import GLOBAL_PERIODS
 from apps.web.services.availability_service import (
     AvailabilityContext,
-    AvailabilityQueryParams,
+    AvailabilityRequestParams,
     AvailabilityService,
 )
+from libs.normalize import (
+    normalize_period,
+    normalize_utc_naive,
+)
+from libs.null_logger import NullLogger
 
 
 class WebUiAvailabilityController(Controller):
     path = "/components"
     tags = ["Web UI HTMX Components"]
 
-    dependencies = {"service": Provide(AvailabilityService, sync_to_thread=False)}
+    dependencies = {
+        "service": Provide(AvailabilityService, sync_to_thread=False),
+    }
 
     @get("/availability-grid")
-    async def get_events_grid(
+    async def get_events_grid(  # noqa: PLR0913, PLR0917
         self,
         service: AvailabilityService,
-        global_period: str = "1d",  # noqa: ARG002
-        global_anchor_utc: datetime | None = None,  # noqa: ARG002
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
+        status: Annotated[
+            list[Literal["online", "offline"]] | None,
+            Parameter(query="status", default=None, required=False),
+        ] = None,
+        q: str | None = None,
+        page: int = 1,
+        *,
+        logger: logging.Logger | None = None,
     ) -> Template:
-        # 1. собирает переданные параметры в dataclass (time machine + filter)
-        # 2. дергает сервис, передавая ему уже модельку параметров,
-        #   получает итоговый контекстный объект AvailabilityContext
-        hours_delta = GLOBAL_PERIODS[global_period]
+        _logger = logger or NullLogger(__name__)
 
-        global_date: datetime = datetime.now(tz=timezone.utc).replace(tzinfo=None)
-        if global_anchor_utc is not None:
-            global_date = global_anchor_utc.replace(tzinfo=None)
+        hours_delta = normalize_period(global_period)
+        global_date = normalize_utc_naive(global_anchor_utc)
 
-        params = AvailabilityQueryParams(
-            hours_delta=hours_delta,
-            global_date=global_date,
-        )
+        try:
+            params = AvailabilityRequestParams(
+                hours_delta=hours_delta,
+                global_date=global_date,
+                status=status or [],
+                q=q or "",
+                page=page,
+            )
+        except ValidationError:
+            _logger.exception("Ошибка сборки параметров")
+            raise
+
         context: AvailabilityContext = await service.get_availability(params)  # noqa: F841
 
-        """Рендерит устройства."""
-        grid_context = {
-            "devices": [
-                {
-                    "uid": "web-srv-03",
-                    "name": "web-server-03",
-                    "ip": "192.168.250.121",
-                    "status_label": "Offline",
-                    "status_color": "rose",
-                    "latency": "—",
-                    "packet_loss": "100%",
-                    "has_loss": True,
-                    "duration": "18m",
-                    "state_changed_at": "2026-12-21 19:17:04",
-                    "error_message": "ICMP Request timed out (100% loss)",
-                },
-                {
-                    "uid": "dc-corp-01",
-                    "name": "DC-01.corp.local",
-                    "ip": "192.168.10.10",
-                    "status_label": "Online",
-                    "status_color": "emerald",
-                    "latency": "2.4 ms",
-                    "packet_loss": "0%",
-                    "has_loss": False,
-                    "duration": "14d 6h",
-                    "state_changed_at": "2026-12-07 13:02:11",
-                    "error_message": "",
-                },
-            ],
-            "page": 1,
-            "total_pages": 1,
-            "offset": 0,
-            "total_count": 2,
-        }
         return Template(
             template_name="blocks/availability_grid.html",
-            context=grid_context,
+            context=context.model_dump(),
         )
 
     @get("/availability-filter")
