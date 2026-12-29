@@ -1,90 +1,76 @@
 from datetime import datetime
+from typing import Annotated, Literal
 
 from litestar import Controller, get
+from litestar.di import Provide
+from litestar.params import Parameter
 from litestar.response import Template
+
+from apps.web.services.collection_service import CollectionService
+from libs.models.collection_request_params import (
+    CollectionFilterRequestParams,
+    CollectionRequestParams,
+)
+from libs.normalize import normalize_period, normalize_utc_naive
 
 
 class WebUiCollectionController(Controller):
     path = "/components"
     tags = ["Web UI HTMX Components"]
 
-    @get("/collection-grid")
-    async def get_collection_grid(
-        self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_anchor_utc: datetime | None = None,  # noqa: ARG002
-    ) -> Template:
-        """Рендерит устройства."""
-        grid_context = {
-            "items": [
-                {
-                    "device_uid": "dc-corp-01",
-                    "device_ip": "192.168.10.10",
-                    "started_at": "2026-12-21 21:00:00.120",
-                    "started_at_ms": 1797886800120,
-                    "status_label": "Успешно",
-                    "status_color": "emerald",
-                    "duration": "1.42 с",
-                    "rows_formatted": "10 450",
-                    "volume_formatted": "14.8 МБ",
-                    "error_message": "",
-                },
-                {
-                    "device_uid": "web-srv-03",
-                    "device_ip": "192.168.250.121",
-                    "started_at": "2026-12-21 20:55:00.005",
-                    "started_at_ms": 1797886500005,
-                    "status_label": "Ошибка",
-                    "status_color": "rose",
-                    "duration": "30.01 с",
-                    "rows_formatted": "—",
-                    "volume_formatted": "—",
-                    "error_message": "WinRMConnectionError: Timeout waiting for host response",
-                },
-                {
-                    "device_uid": "sql-node-01",
-                    "device_ip": "192.168.10.25",
-                    "started_at": "2026-12-21 20:50:01.310",
-                    "started_at_ms": 1797886201310,
-                    "status_label": "Успешно",
-                    "status_color": "emerald",
-                    "duration": "0.85 с",
-                    "rows_formatted": "3 120",
-                    "volume_formatted": "4.1 МБ",
-                    "error_message": "",
-                },
-            ],
-            "page": 1,
-            "total_pages": 1,
-            "offset": 0,
-            "total_count": 3,
-        }
+    dependencies = {
+        "service": Provide(CollectionService, sync_to_thread=False),
+    }
 
+    @get("/collection-grid")
+    async def get_collection_grid(  # noqa: PLR0913, PLR0917
+        self,
+        service: CollectionService,
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
+        is_success: Annotated[
+            list[Literal[0, 1]] | None,
+            Parameter(query="is_success", default=None, required=False),
+        ] = None,
+        device_uid: Annotated[
+            list[str] | None,
+            Parameter(query="device_uid", default=None, required=False),
+        ] = None,
+        q: str | None = None,
+        page: int = 1,
+    ) -> Template:
+        """Рендерит грид результатов сбора данных."""
+        params = CollectionRequestParams(
+            hours_delta=normalize_period(global_period),
+            global_date=normalize_utc_naive(global_anchor_utc),
+            is_success=is_success or [],
+            device_uid=device_uid or [],
+            q=(q or "").strip(),
+            page=page,
+        )
+        context = await service.get_collection_grid(params)
         return Template(
             template_name="blocks/collection_grid.html",
-            context=grid_context,
+            context=context.model_dump(),
         )
 
     @get("/collection-filter")
     async def get_collection_grid_filter(
         self,
+        service: CollectionService,
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
         """Рендерит панель фильтров (справочники из API)."""
-        filter_options = {
-            "statuses": [
-                {"value": "1", "label": "Успешно"},
-                {"value": "0", "label": "Ошибка"},
-            ],
-            "devices": [
-                {"value": "dc-corp-01", "label": "dc-corp-01"},
-                {"value": "sql-node-01", "label": "sql-node-01"},
-                {"value": "web-srv-03", "label": "web-srv-03"},
-            ],
-        }
+        params = CollectionFilterRequestParams(
+            hours_delta=normalize_period(global_period),
+            global_date=normalize_utc_naive(global_anchor_utc),
+        )
+        context = await service.get_collection_filters(params)
 
         return Template(
             template_name="blocks/collection_filter.html",
-            context=filter_options,
+            context={"filter_options": context.model_dump()},
         )
 
     @get("/collection-detail/{device_uid:str}")

@@ -55,11 +55,11 @@
             </button>
             <div x-show="openDropdown === 'status'" x-transition
                  class="absolute left-0 mt-1.5 w-44 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
-                {% for item in statuses %}
+                {% for item in filter_options.statuses %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
                     <input type="checkbox"
-                           :checked="isSelected(selectedStatuses, '{{ item.value }}')"
-                           @change="toggleItem(selectedStatuses, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           :checked="isSelected(selectedStatuses, '{{ item.value | tojson }}')"
+                           @change='toggleItem(selectedStatuses, {{ item | tojson }})'
                            class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
                     <span>{{ item.label }}</span>
                 </label>
@@ -79,11 +79,11 @@
             </button>
             <div x-show="openDropdown === 'device'" x-transition
                  class="absolute left-0 mt-1.5 w-56 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1 max-h-60 overflow-y-auto">
-                {% for item in devices %}
+                {% for item in filter_options.devices %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200 font-mono">
                     <input type="checkbox"
-                           :checked="isSelected(selectedDevices, '{{ item.value }}')"
-                           @change="toggleItem(selectedDevices, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           :checked='isSelected(selectedDevices, {{ item.value | tojson }})'
+                           @change='toggleItem(selectedDevices, {{ item | tojson }})'
                            class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
                     <span class="truncate">{{ item.label }}</span>
                 </label>

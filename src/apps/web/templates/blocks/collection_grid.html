@@ -15,9 +15,9 @@
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-800/80 text-xs">
-            {% for row in items %}
+            {% for row in runs %}
             <tr class="hover:bg-slate-800/40 transition">
-                <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">{{ row.started_at }}</td>
+                <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">{{ row.started_at_text }}</td>
                 <td class="py-2.5 px-3 whitespace-nowrap">
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-{{ row.status_color }}-500/10 text-{{ row.status_color }}-400 border border-{{ row.status_color }}-500/20">
                         {{ row.status_label }}
@@ -25,9 +25,9 @@
                 </td>
                 <td class="py-2.5 px-3 font-mono font-medium text-slate-200 whitespace-nowrap">{{ row.device_uid }}</td>
                 <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{{ row.device_ip }}</td>
-                <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{{ row.duration }}</td>
-                <td class="py-2.5 px-3 font-mono text-slate-200 text-right whitespace-nowrap">{{ row.rows_formatted }}</td>
-                <td class="py-2.5 px-3 font-mono text-sky-400 text-right whitespace-nowrap">{{ volume_formatted if volume_formatted else row.volume_formatted }}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">{{ row.duration_text }}</td>
+                <td class="py-2.5 px-3 font-mono text-slate-200 text-right whitespace-nowrap">{{ row.rows_text }}</td>
+                <td class="py-2.5 px-3 font-mono text-sky-400 text-right whitespace-nowrap">{{ row.volume_text }}</td>
                 <td class="py-2.5 px-3 text-rose-400/90 truncate max-w-xs" title="{{ row.error_message }}">
                     {{ row.error_message or '—' }}
                 </td>
@@ -56,7 +56,7 @@
 <div class="bg-[#0f172a]/60 border-t border-slate-700 px-4 py-2.5 flex items-center justify-between text-xs text-slate-400 flex-shrink-0">
     <div>
         {% if total_count > 0 %}
-        Показано <span class="text-slate-200 font-medium">{{ offset + 1 }}–{{ offset + items|length }}</span> из <span class="text-slate-200 font-medium">{{ total_count }}</span> запусков
+        Показано <span class="text-slate-200 font-medium">{{ offset + 1 }}–{{ offset + rows | length }}</span> из <span class="text-slate-200 font-medium">{{ total_count }}</span> запусков
         {% else %}
         Записей нет
         {% endif %}

@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 
 
+# TODO это виджет. И не факт, что такой нужен ...
 class BackendCollectionDetailsPeriodsResponse(BaseModel):
     values: list[float]
 

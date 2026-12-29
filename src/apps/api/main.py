@@ -10,6 +10,7 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 from litestar.types import Logger
 
 from apps.api.controllers.availability import AvailableApiController
+from apps.api.controllers.collection import CollectionApiController
 from apps.api.controllers.health import HealthController
 from apps.api.controllers.metrics import MetricsApiController
 from libs.logging_config import logging_config
@@ -59,6 +60,7 @@ def create_app() -> Litestar:
         logging_config=logging_config,
         route_handlers=[
             AvailableApiController,
+            CollectionApiController,
             HealthController,
             MetricsApiController,
             async_hello_world,
