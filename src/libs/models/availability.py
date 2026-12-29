@@ -1,6 +1,7 @@
 from pydantic import BaseModel, computed_field
 
 
+# TODO тут бы как-то намекнуть, что это для спец виджета, а на вообще доступность устройств
 class BackendAvailabilityResponse(BaseModel):
     """Количество устройств онлайн и оффлайн. Это то, что возвращает api"""
 
@@ -8,6 +9,7 @@ class BackendAvailabilityResponse(BaseModel):
     offline_count: int
 
 
+# TODO это перенести в web (моделька контекстная)
 class AvailabilityWidgetContext(BaseModel):
     """Количество устройств онлайн и оффлайн. Это для верстки страницы (jinja)"""
 

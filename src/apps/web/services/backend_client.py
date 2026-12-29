@@ -25,7 +25,7 @@ class BackendClient:
     async def get[T: BaseModel](
         self,
         url: str,
-        params: dict | BaseModel,
+        params: dict | BaseModel,  # TODO оставить только BaseModel!
         model: type[T],
         *,
         timeout: httpx.Timeout | UseClientDefault = USE_CLIENT_DEFAULT,
