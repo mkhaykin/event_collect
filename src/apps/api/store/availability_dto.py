@@ -26,3 +26,36 @@ class AvailabilityRowResult:
     state_changed_at: datetime | None
     duration_seconds: int | None
     error_message: str
+
+
+@dataclass(frozen=True, slots=True)
+class AvailabilityDetailDbFilter:
+    uid: str
+    date_from: datetime
+    date_to: datetime
+    bucket_minutes: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceSummaryResult:
+    uid: str
+    ip: str
+    status: str
+    sla_pct: float
+    avg_latency_ms: float | None
+    avg_packet_loss: float
+
+
+@dataclass(frozen=True, slots=True)
+class LatencyPointResult:
+    bucket_at: datetime
+    avg_latency_ms: float
+
+
+@dataclass(frozen=True, slots=True)
+class StateTransitionResult:
+    changed_at: datetime
+    status: str
+    duration_seconds: int
+    is_current: bool
+    reason: str

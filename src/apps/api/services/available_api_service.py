@@ -1,7 +1,10 @@
 import logging
 from datetime import timedelta
 
-from apps.api.store.availability_dto import AvailabilityDbFilter
+from apps.api.store.availability_dto import (
+    AvailabilityDbFilter,
+    AvailabilityDetailDbFilter,
+)
 from apps.api.store.availability_storage import (
     AvailabilityStorage,
 )
@@ -9,7 +12,15 @@ from libs.models.availability_api_response import (
     AvailabilityDeviceItem,
     AvailabilityDevicesResponse,
 )
-from libs.models.availability_request_params import AvailabilityRequestParams
+from libs.models.availability_detail import (
+    AvailabilityDetailResponse,
+    AvailabilityLatencyPoint,
+    AvailabilityTransitionItem,
+)
+from libs.models.availability_request_params import (
+    AvailabilityDetailRequestParams,
+    AvailabilityRequestParams,
+)
 from libs.normalize import normalize_utc_naive
 from libs.null_logger import NullLogger
 
@@ -29,7 +40,7 @@ class AvailableApiService:
     ) -> AvailabilityDevicesResponse:
         date_to = normalize_utc_naive(params.global_date)
         date_from = date_to - timedelta(hours=params.hours_delta)
-        self._logger.error("params: %s", params)
+        self._logger.debug("params: %s", params)
 
         db_filter = AvailabilityDbFilter(
             date_from=date_from,
@@ -63,4 +74,56 @@ class AvailableApiService:
             date_from=date_from,
             date_to=date_to,
             items=items,
+        )
+
+    async def get_availability_detail(
+        self,
+        params: AvailabilityDetailRequestParams,
+    ) -> AvailabilityDetailResponse | None:
+        self._logger.debug("params: %s", params)
+
+        date_to = normalize_utc_naive(params.global_date)
+        date_from = date_to - timedelta(hours=params.hours_delta)
+
+        db_filter = AvailabilityDetailDbFilter(
+            date_from=date_from,
+            date_to=date_to,
+            uid=params.device_uid,
+        )
+
+        device = await self._storage.get_device_summary(db_filter)
+        if device is None:
+            return None
+
+        latency_rows = await self._storage.get_device_latency_series(db_filter)
+        latency = [
+            AvailabilityLatencyPoint(
+                bucket_at=latency_row.bucket_at,
+                avg_latency_ms=latency_row.avg_latency_ms,
+            )
+            for latency_row in latency_rows
+        ]
+
+        transitions_rows = await self._storage.get_device_transitions(db_filter)
+        transitions = [
+            AvailabilityTransitionItem(
+                changed_at=transition_row.changed_at,
+                status="online" if transition_row.status == "online" else "offline",
+                duration_seconds=transition_row.duration_seconds,
+                is_current=transition_row.is_current,
+                reason=transition_row.reason,
+            )
+            for transition_row in transitions_rows
+        ]
+
+        return AvailabilityDetailResponse(
+            uid=device.uid,
+            name=str(device.uid),  # TODO исправить когда затянем имя
+            ip=device.ip,
+            status="online" if device.status == "online" else "offline",
+            sla_pct=device.sla_pct,
+            avg_latency_ms=device.avg_latency_ms,
+            avg_packet_loss=device.avg_packet_loss,
+            latency_points=latency,
+            transitions=transitions,
         )

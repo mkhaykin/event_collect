@@ -57,40 +57,47 @@
             <div class="bg-[#0f172a]/70 border border-slate-700/70 rounded-xl p-4">
                 <h4 class="text-slate-400 font-semibold uppercase tracking-wider text-[11px] mb-3">Динамика сетевой
                     задержки (ms)</h4>
-                <div class="relative w-full h-44"
-                     x-init='
-                        $nextTick(() => {
-                            const ctx = $el.querySelector("canvas").getContext("2d");
-                            new Chart(ctx, {
-                                type: "line",
-                                data: {
-                                    labels: {{ chart_labels | tojson }},
-                                    datasets: [{
-                                        label: "Latency (ms)",
-                                        data: {{ chart_data | tojson }},
-                                        borderColor: "#38bdf8",
-                                        backgroundColor: "rgba(56, 189, 248, 0.08)",
-                                        borderWidth: 2,
-                                        fill: true,
-                                        tension: 0.3,
-                                        pointRadius: 2
-                                    }]
-                                },
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    plugins: { legend: { display: false } },
-                                    scales: {
-                                        x: { grid: { display: false }, ticks: { color: "#64748b", font: { size: 10 } } },
-                                        y: { grid: { color: "#334155" }, ticks: { color: "#64748b", font: { size: 10 } } }
+                    {% if chart_data %}
+                    <div class="relative w-full h-44"
+                         x-init='
+                            $nextTick(() => {
+                                const theme = {{ chart_theme | tojson }};
+                                const ctx = $el.querySelector("canvas").getContext("2d");
+                                new Chart(ctx, {
+                                    type: "line",
+                                    data: {
+                                        labels: {{ chart_labels | tojson }},
+                                        datasets: [{
+                                            label: "Latency (ms)",
+                                            data: {{ chart_data | tojson }},
+                                            borderColor: theme.border,
+                                            backgroundColor: theme.fill,
+                                            borderWidth: 2,
+                                            fill: true,
+                                            tension: 0.3,
+                                            pointRadius: 2
+                                        }]
+                                    },
+                                    options: {
+                                        responsive: true,
+                                        maintainAspectRatio: false,
+                                        plugins: { legend: { display: false } },
+                                        scales: {
+                                            x: { grid: { display: false }, ticks: { color: theme.tick, font: { size: 10 } } },
+                                            y: { grid: { color: theme.grid }, ticks: { color: theme.tick, font: { size: 10 } } }
+                                        }
                                     }
-                                }
-                            });
-                        })
-                     '
-                >
-                    <canvas id="deviceLatencyChart"></canvas>
-                </div>
+                                });
+                            })
+                         '
+                    >
+                        <canvas id="deviceLatencyChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="flex items-center justify-center w-full h-44 rounded-lg border border-dashed border-slate-700/80 text-slate-500 text-xs">
+                        Нет данных о сетевой задержке за выбранный период
+                    </div>
+                    {% endif %}
             </div>
 
             <!-- Журнал переключений статусов (из device_states без дублей) -->
@@ -108,7 +115,7 @@
                         </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-800/80 font-mono text-[11px]">
-                        {% for tr in transitions %}
+                        {% for tr in transitions_view %}
                         <tr>
                             <td class="py-2 px-4 text-slate-400">{{ tr.timestamp }}</td>
                             <td class="py-2 px-3">

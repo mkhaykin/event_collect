@@ -9,9 +9,15 @@ from litestar.response import Template
 from pydantic import ValidationError
 
 from apps.web.services.availability_service import (
-    AvailabilityContext,
     AvailabilityRequestParams,
     AvailabilityService,
+)
+from apps.web.services.models.availability_device_detail import (
+    AvailabilityDetailContext,
+)
+from apps.web.services.models.availability_devices import AvailabilityContext
+from libs.models.availability_request_params import (
+    AvailabilityDetailRequestParams,
 )
 from libs.normalize import (
     normalize_period,
@@ -60,7 +66,7 @@ class WebUiAvailabilityController(Controller):
             _logger.exception("Ошибка сборки параметров")
             raise
 
-        context: AvailabilityContext = await service.get_availability(params)  # noqa: F841
+        context: AvailabilityContext = await service.get_availability(params)
 
         return Template(
             template_name="blocks/availability_grid.html",
@@ -87,41 +93,32 @@ class WebUiAvailabilityController(Controller):
     @get("/availability-detail/{device_uid:str}")
     async def get_events_grid_detail(
         self,
-        device_uid: str,  # noqa: ARG002
+        service: AvailabilityService,
+        device_uid: str,
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
+        *,
+        logger: logging.Logger | None = None,
     ) -> Template:
         """Рендерит модальное окно деталей события."""
-        detail_context = {
-            "device": {
-                "uid": "web-srv-03",
-                "name": "web-server-03",
-                "ip": "192.168.250.121",
-                "status_label": "Offline",
-                "status_color": "rose",
-                "sla_pct": "98.75",
-                "avg_latency": "14.2 ms",
-                "avg_loss": "1.2%",
-                "outages_count": 1,
-            },
-            "chart_labels": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00"],
-            "chart_data": [12.1, 13.5, 11.8, 15.0, 14.2, 0.0],
-            "transitions": [
-                {
-                    "timestamp": "2026-12-21 19:17:04",
-                    "status_label": "Offline",
-                    "status_color": "rose",
-                    "duration": "18m (текущий)",
-                    "reason": "ICMP Request timed out",
-                },
-                {
-                    "timestamp": "2026-12-10 04:12:00",
-                    "status_label": "Online",
-                    "status_color": "emerald",
-                    "duration": "11d 15h",
-                    "reason": "Восстановление отклика",
-                },
-            ],
-        }
+        _logger = logger or NullLogger(__name__)
+
+        hours_delta = normalize_period(global_period)
+        global_date = normalize_utc_naive(global_anchor_utc)
+
+        try:
+            params = AvailabilityDetailRequestParams(
+                hours_delta=hours_delta,
+                global_date=global_date,
+                device_uid=device_uid,
+            )
+        except ValidationError:
+            _logger.exception("Не смог собрать параметры: %s, %s, %s", hours_delta, global_date, device_uid)
+            raise
+
+        context: AvailabilityDetailContext = await service.get_availability_detail(params)
+
         return Template(
             template_name="blocks/availability_detail.html",
-            context=detail_context,
+            context=context.model_dump(),
         )
