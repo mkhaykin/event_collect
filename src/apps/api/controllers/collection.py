@@ -27,7 +27,7 @@ def provide_collection_params(request: Request) -> CollectionRequestParams:
     try:
         return CollectionRequestParams.model_validate(raw)
     except ValidationError as exc:
-        raise ValidationException(detail=exc.errors()) from exc
+        raise ValidationException(detail=str(exc.errors())) from exc
 
 
 class CollectionApiController(Controller):

@@ -1,174 +1,101 @@
 from datetime import datetime
+from typing import Annotated
 
 from litestar import Controller, get
+from litestar.di import Provide
+from litestar.params import Parameter
 from litestar.response import Template
+
+from apps.web.services.events_service import EventsService
+from libs.models.events_api import (
+    EventDetailRequestParams,
+    EventLevelCode,
+    EventsFilterRequestParams,
+    EventsGridRequestParams,
+)
+from libs.normalize import normalize_period, normalize_utc_naive
 
 
 class WebUiEventsController(Controller):
     path = "/components"
     tags = ["Web UI HTMX Components"]
 
-    @get("/events-grid")
-    async def get_events_grid(
-        self,
-        global_period: str = "1d",  # noqa: ARG002
-        global_anchor_utc: datetime | None = None,  # noqa: ARG002
-    ) -> Template:
-        """Рендерит события."""
-        view_context = {
-            "events": [
-                {
-                    "event_record_id": 1045921,
-                    "time_created": "2026-12-21 16:14:02.418",
-                    "level_label": "Error",
-                    "level_color": "rose",
-                    "computer": "DC-01.corp.local",
-                    "channel": "Security",
-                    "event_id": 4625,
-                    "provider_name": "Microsoft-Windows-Security-Auditing",
-                    "message": "Учетной записи не удалось выполнить вход в систему. "
-                    "Субъект: ИД безопасности: S-1-0-0, "
-                    "Имя учетной записи: admin_test",
-                },
-                {
-                    "event_record_id": 1045920,
-                    "time_created": "2026-12-21 16:12:45.102",
-                    "level_label": "Warning",
-                    "level_color": "amber",
-                    "computer": "SQL-NODE-01",
-                    "channel": "Application",
-                    "event_id": 18456,
-                    "provider_name": "MSSQLSERVER",
-                    "message": "Login failed for user 'sa'. Причина: пароль не "
-                    "совпадает с паролем указанного имени входа. "
-                    "[КЛИЕНТ: 10.20.14.88]",
-                },
-                {
-                    "event_record_id": 1045919,
-                    "time_created": "2026-12-21 16:10:11.890",
-                    "level_label": "Critical",
-                    "level_color": "rose",
-                    "computer": "SRV-APP-02",
-                    "channel": "System",
-                    "event_id": 41,
-                    "provider_name": "Microsoft-Windows-Kernel-Power",
-                    "message": "Система перезагрузилась, завершив работу с ошибками. "
-                    "Возможные причины ошибки: система перестала отвечать "
-                    "на запросы или произошло критическое сбойное "
-                    "отключение питания.",
-                },
-                {
-                    "event_record_id": 1045918,
-                    "time_created": "2026-12-21 16:08:30.005",
-                    "level_label": "Info",
-                    "level_color": "sky",
-                    "computer": "DC-01.corp.local",
-                    "channel": "System",
-                    "event_id": 7036,
-                    "provider_name": "Service Control Manager",
-                    "message": "Служба 'Центр обновления Windows' перешла в состояние Остановлена.",
-                },
-            ],
-            "page": 1,
-            "total_pages": 12,
-            "offset": 0,
-            "total_count": 238,
-        }
-        return Template(
-            template_name="blocks/events_grid.html",
-            context=view_context,
-        )
+    dependencies = {
+        "service": Provide(EventsService, sync_to_thread=False),
+    }
 
     @get("/events-filter")
     async def get_events_grid_filter(
         self,
+        service: EventsService,
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
     ) -> Template:
-        """Рендерит панель фильтров (справочники из API)."""
-        filter_options = {
-            "levels": [
-                {"value": "1", "label": "Critical"},
-                {"value": "2", "label": "Error"},
-                {"value": "3", "label": "Warning"},
-                {"value": "4", "label": "Info"},
-            ],
-            "channels": [
-                {"value": "Security", "label": "Security"},
-                {"value": "System", "label": "System"},
-                {"value": "Application", "label": "Application"},
-            ],
-            "computers": [
-                {"value": "DC-01.corp.local", "label": "DC-01.corp.local"},
-                {"value": "SRV-APP-02", "label": "SRV-APP-02"},
-                {"value": "SQL-NODE-01", "label": "SQL-NODE-01"},
-            ],
-        }
-
+        """Рендерит панель фильтров журнала событий."""
+        params = EventsFilterRequestParams(
+            hours_delta=normalize_period(global_period),
+            global_date=normalize_utc_naive(global_anchor_utc),
+        )
+        options = await service.get_events_filters(params)
+        print(options)
         return Template(
             template_name="blocks/events_grid_filter.html",
-            context=filter_options,
+            context={"filter_options": options.model_dump()},
+        )
+
+    @get("/events-grid")
+    async def get_events_grid(  # noqa: PLR0913, PLR0917
+        self,
+        service: EventsService,
+        global_period: str = "1d",
+        global_anchor_utc: datetime | None = None,
+        level: Annotated[
+            list[EventLevelCode] | None,
+            Parameter(query="level", default=None, required=False),
+        ] = None,
+        channel: Annotated[
+            list[str] | None,
+            Parameter(query="channel", default=None, required=False),
+        ] = None,
+        computer: Annotated[
+            list[str] | None,
+            Parameter(query="computer", default=None, required=False),
+        ] = None,
+        event_id: Annotated[
+            list[int] | None,
+            Parameter(query="event_id", default=None, required=False),
+        ] = None,
+        q: str | None = None,
+        page: int = 1,
+    ) -> Template:
+        """Рендерит таблицу журнала событий Windows."""
+        params = EventsGridRequestParams(
+            hours_delta=normalize_period(global_period),
+            global_date=normalize_utc_naive(global_anchor_utc),
+            level=level or [],
+            channel=channel or [],
+            computer=computer or [],
+            event_id=event_id or [],
+            q=(q or "").strip(),
+            page=page,
+        )
+        context = await service.get_events_grid(params)
+        return Template(
+            template_name="blocks/events_grid.html",
+            context=context.model_dump(),
         )
 
     @get("/event-detail/{record_id:int}")
-    async def get_events_grid_detail(
+    async def get_event_modal(
         self,
-        record_id: int,  # noqa: ARG002
-        computer: str,  # noqa: ARG002
+        service: EventsService,
+        record_id: int,
+        computer: str,
     ) -> Template:
-        """Рендерит модальное окно деталей события."""
-        detail_options = {
-            "event": {
-                "event_record_id": 1045921,
-                "event_id": 4625,
-                "level_label": "Error",
-                "level_color": "rose",
-                "computer": "DC-01.corp.local",
-                "channel": "Security",
-                "provider_name": "Microsoft-Windows-Security-Auditing",
-                "time_created": "2026-12-21 16:14:02.418124",
-                "collected_at": "2026-12-21 16:14:05.110",
-                "user_id": "S-1-5-18",
-                "process_id": 684,
-                "thread_id": 4120,
-                "task": 12544,
-                "opcode": 0,
-                "version": 0,
-                "collector_host": "win-collector-01.corp.local",
-                "script_version": "v1.4.2",
-                "message": (
-                    "Учетной записи не удалось выполнить вход в систему.\n\n"
-                    "Субъект:\n"
-                    "\tИД безопасности:\t\tS-1-5-18\n"
-                    "\tИмя учетной записи:\t\tDC-01$\n"
-                    "\tДомен учетной записи:\t\tCORP\n\n"
-                    "Сведения об ошибке:\n"
-                    "\tПричина ошибки:\t\tНеизвестное имя пользователя или неверный пароль.\n"
-                    "\tСостояние:\t\t\t0xC000006D\n"
-                    "\tПодсостояние:\t\t0xC0000064"
-                ),
-                "event_data": (
-                    "{\n"
-                    '  "SubjectUserSid": "S-1-5-18",\n'
-                    '  "SubjectUserName": "DC-01$",\n'
-                    '  "TargetUserName": "admin_test",\n'
-                    '  "TargetDomainName": "CORP",\n'
-                    '  "Status": "0xc000006d",\n'
-                    '  "SubStatus": "0xc0000064",\n'
-                    '  "LogonType": "3",\n'
-                    '  "IpAddress": "10.20.14.88",\n'
-                    '  "IpPort": "54321"\n'
-                    "}"
-                ),
-                "user_data": "{}",
-                "provider_guid": "{54849625-5478-4994-A5BA-3E3B0328C30D}",
-                "keywords": "0x8010000000000000",
-                "activity_id": "{A1B2C3D4-E5F6-7890-1234-567890ABCDEF}",
-                "related_activity_id": "",
-                "binary_data": "0000: 45 72 72 6F 72 20 4C 6F   Error Lo\n"
-                "0008: 67 6F 6E 20 46 61 69 6C   gon Fail",
-            },
-        }
-
+        """Рендерит модальное окно деталей события Windows."""
+        params = EventDetailRequestParams(computer=computer)
+        detail = await service.get_event_detail(record_id, params)
         return Template(
             template_name="blocks/events_grid_detail.html",
-            context=detail_options,
+            context={"event": detail.model_dump()},
         )

@@ -29,7 +29,7 @@ def provide_availability_params(request: Request) -> AvailabilityRequestParams:
         logger.debug("параметры: %s", ans)
     except ValidationError as exc:
         logger.exception("Не могу собрать модель параметров")
-        raise ValidationException(detail=exc.errors()) from exc
+        raise ValidationException(detail=str(exc.errors())) from exc
 
     return ans
 
@@ -42,7 +42,7 @@ def provide_availability_device_params(request: Request) -> AvailabilityDetailRe
         logger.debug("параметры: %s", ans)
     except ValidationError as exc:
         logger.exception("Не могу собрать модель параметров")
-        raise ValidationException(detail=exc.errors()) from exc
+        raise ValidationException(detail=str(exc.errors())) from exc
 
     return ans
 

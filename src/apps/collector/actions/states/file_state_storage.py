@@ -34,7 +34,7 @@ class FileStateStorage:
         async with aiofiles.open(path, mode="r", encoding="utf-8") as f:
             text = await f.read()
             self._logger.debug("Received checkpoint for %s: %s", key, text)
-        return text  # type: ignore[no-any-return]
+        return text
 
     async def save_state(self, key: str, value: str) -> None:
         self._logger.debug("Save checkpoint for %s: %s", key, value)

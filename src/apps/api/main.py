@@ -11,6 +11,7 @@ from litestar.types import Logger
 
 from apps.api.controllers.availability import AvailableApiController
 from apps.api.controllers.collection import CollectionApiController
+from apps.api.controllers.events import EventsApiController
 from apps.api.controllers.health import HealthController
 from apps.api.controllers.metrics import MetricsApiController
 from libs.logging_config import logging_config
@@ -61,6 +62,7 @@ def create_app() -> Litestar:
         route_handlers=[
             AvailableApiController,
             CollectionApiController,
+            EventsApiController,
             HealthController,
             MetricsApiController,
             async_hello_world,

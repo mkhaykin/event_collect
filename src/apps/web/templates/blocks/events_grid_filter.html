@@ -80,11 +80,11 @@
             <div x-show="openDropdown === 'level'"
                  x-transition
                  class="absolute left-0 mt-1.5 w-44 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
-                {% for item in levels %}
+                {% for item in filter_options.levels %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
                     <input type="checkbox"
-                           :checked="isSelected(selectedLevels, '{{ item.value }}')"
-                           @change="toggleItem(selectedLevels, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           :checked='isSelected(selectedLevels, {{ item.value | tojson }})'
+                           @change='toggleItem(selectedLevels, {{ item | tojson }})'
                            class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
                     <span>{{ item.label }}</span>
                 </label>
@@ -105,11 +105,11 @@
             <div x-show="openDropdown === 'channel'"
                  x-transition
                  class="absolute left-0 mt-1.5 w-48 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1">
-                {% for item in channels %}
+                {% for item in filter_options.channels %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200">
                     <input type="checkbox"
-                           :checked="isSelected(selectedChannels, '{{ item.value }}')"
-                           @change="toggleItem(selectedChannels, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           :checked='isSelected(selectedChannels, {{ item.value | tojson }})'
+                           @change='toggleItem(selectedChannels, {{ item | tojson }})'
                            class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
                     <span>{{ item.label }}</span>
                 </label>
@@ -130,11 +130,11 @@
             <div x-show="openDropdown === 'computer'"
                  x-transition
                  class="absolute left-0 mt-1.5 w-52 bg-[#1e293b] border border-slate-600 rounded-lg shadow-xl z-30 p-2 space-y-1 max-h-60 overflow-y-auto">
-                {% for item in computers %}
+                {% for item in filter_options.computers %}
                 <label class="flex items-center space-x-2 px-2 py-1.5 hover:bg-slate-700/50 rounded cursor-pointer text-xs text-slate-200 font-mono">
                     <input type="checkbox"
-                           :checked="isSelected(selectedComputers, '{{ item.value }}')"
-                           @change="toggleItem(selectedComputers, { value: '{{ item.value }}', label: '{{ item.label }}' })"
+                           :checked='isSelected(selectedComputers, {{ item.value | tojson }})'
+                           @change='toggleItem(selectedComputers, {{ item | tojson }})'
                            class="rounded border-slate-600 bg-[#0f172a] text-sky-500 focus:ring-0">
                     <span class="truncate">{{ item.label }}</span>
                 </label>

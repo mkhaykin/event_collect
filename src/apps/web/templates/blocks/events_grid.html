@@ -17,7 +17,7 @@
         <tbody class="divide-y divide-slate-800/80 text-xs">
         {% for ev in events %}
         <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">{{ ev.time_created }}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-400 whitespace-nowrap">{{ ev.time_created_text }}</td>
             <td class="py-2.5 px-3 whitespace-nowrap">
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-{{ ev.level_color }}-500/10 text-{{ ev.level_color }}-400 border border-{{ ev.level_color }}-500/20">
                         {{ ev.level_label }}

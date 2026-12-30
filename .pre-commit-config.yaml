@@ -78,14 +78,19 @@ repos:
           --show-error-codes,
           --python-version=3.12,
           "--exclude", "^(migrations|alembic|tests)/",
-          "--ignore-missing-imports",
           "--explicit-package-bases"
         ]
         additional_dependencies:
-          - aiohttp
-          - celery
-          - fastapi
+          - litestar
+          - jinja2
+          - httpx
+          - redis
+          - clickhouse-connect
           - psycopg2-binary
+          - types-PyYAML
+          - types-aiofiles
+          - pydantic
+          - pypsrp
 
   - repo: local
     hooks:
@@ -105,7 +110,7 @@ repos:
 
 exclude: |
     (?x)(
-        __pycache__
+        __pycache__|
         ^alembic/|
         ^samples/|
         ^docs/|
